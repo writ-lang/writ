@@ -183,20 +183,10 @@ must denote a finite object the tool can hold entire** — one it can
 build, walk, export and diff.
 
 **No numbers, no loops, no recursion.** That sounds like a language that
-can model almost nothing.
-
-**Writ is not Turing-complete, and that is on purpose.**
-
-In a language that can express any computation, most questions about
-what a program does have no general answer. "Can it ever reach this
-state?" is the plain example: no tool can settle it for every program.
-A tool for such a language has two ways out. It can ask the author for
-the proof. Or it can explore for a while and report what it found — and
-finding nothing is not the same as there being nothing.
-
-***Writ*** gives up that expressive power and gets answers back. A model
-denotes one finite object, the tool builds all of it, and a question is
-settled by looking at every situation once.
+can model almost nothing. It is on purpose: ***Writ*** gives up the power
+to compute and gets complete answers back (§2.4). A model denotes one
+finite object, the tool builds all of it, and a question is settled by
+looking at every situation once.
 
 Take the river and two questions. The tool answers both by building
 every arrangement the rules allow, then checking all of them:
@@ -291,7 +281,8 @@ below:
   the model; it is how most payments look on the day they arrive. So an
   arrow may answer nothing (§2.3).
 - **The pile must stay finite, whatever you write.** That is the
-  restriction argued above: no numbers, no loops, no recursion (§2.4).
+  restriction this section opened with: no numbers, no loops, no
+  recursion (§2.4).
 - **You will want your own words for the pile** — *payment*, *sign-off*,
   *band* — without them changing what a model means. So everything is
   written in one shape, a parenthesised list with a word at its head,
@@ -472,12 +463,14 @@ finite domains (§12.4). **Termination is not a property a model can
 lose. It is a property of the grammar**: every ***Writ*** model has a
 meaning.
 
-**What that buys is the negative answer.** By Rice's theorem, every
-non-trivial semantic question about a Turing-complete language is
-undecidable. That leaves a tool two options: ask the author for the
-proof (a proof assistant), or search and report what it found (a
-bounded checker, which cannot tell *no counterexample exists* from
-*none found within the bound*). "One lawful move can destroy
+**What that buys is the negative answer.** In a language that can
+express any computation, most questions about what a program does have
+no general answer: "can it ever reach this state?" cannot be settled for
+every program (Rice's theorem). That leaves a tool two options: ask the
+author for the proof (a proof assistant), or explore for a while and
+report what it found (a bounded checker). Finding nothing is then not
+the same as there being nothing: the checker cannot tell *no
+counterexample exists* from *none found within the bound*. "One lawful move can destroy
 accountability forever" is worthless from a tool that might just have
 looked less far. Because the object of §2.2 is finite and fully
 generated, `never` is a census, `possible` prints its route, and "no
