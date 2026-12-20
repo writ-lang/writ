@@ -1,149 +1,170 @@
-# What makes a domain tractable by ***Writ***
+# Does my problem fit ***Writ***?
 
-The test for whether ***Writ*** can hold a new domain.
-[Kernel spec §2](kernel-spec.md#2-language-design) says why the language refuses what it
-does; [Appendix G](kernel-spec.md#appendix-g--problems-tractable-with-writ)
-lists domains that fit.
+***Writ*** fits a problem when four things are true:
 
-> The domain does not need to be finite. It needs to be **finitely quotientable
-> by the questions you are asking of it.**
+1. **The cast is fixed.** Everything that exists is known up front.
+2. **Numbers are only compared with fixed limits**, never with each other.
+3. **Moves set values; they don't calculate them.**
+4. **You would actually want to read the answer.**
+
+The sections below explain each one, with examples and what to do when it
+doesn't hold. For worked models, see
+[writ-problems](https://github.com/writ-lang/writ-problems).
 
 ---
 
-## 1. What a model denotes
+## 1. What a model is
 
-A **schema** is a finitely presented category. Its objects — entity types
-and enumerated types — have finite carriers that are **constant across all
-states**. An instance is a functor to Set whose object part is fixed; of the
-arrows, those marked `fixed` are **wiring** and the rest are **cells**, one per
-individual of the source. A state fills every cell, so
+A *model* lists the things that exist (people, documents, machines), what
+each one holds or points to (a status, an owner, an approver), and the *moves*
+that change those values. A *state* is one complete filling-in of all the
+values.
+
+***Writ*** starts from the first *state* and applies every allowed *move*,
+again and again, until no new *states* appear. A fixed set of values can only
+be filled in so many ways, so this always ends, and when it does, every
+reachable *state* has been seen.
+
+---
+
+## 2. A fixed cast
+
+Everything that exists is named in the *model*. What changes is how the
+things relate: who approves what, which group someone is in, whether a post
+is empty.
+
+- **Fine:** a thousand named employees. "Up to five signatories": name five,
+  and let some posts be empty.
+- **Not fine:** "a new department is founded", "users keep signing up", when
+  there is no upper limit.
+
+**If there's no limit:** model a few typical members instead. A *never* then
+covers those members only, so say so when you report it.
+
+---
+
+## 3. Numbers: fixed limits, not comparisons
+
+***Writ*** has no numbers, and it doesn't need them as long as each number is
+only compared with fixed limits. The number can then be replaced by which side
+of each limit it is on.
+
+If the rules only ever ask "are there 500 or more connections?", the count
+becomes two values, `below-500` and `at-or-above-500`. Nothing is lost,
+because no rule can tell 12 from 499. The SQL import (`writ sql`) and
+[mgtt2writ](https://github.com/mgt-tool/mgtt2writ) do this for you.
+
+- **Fine:** `x < 500`, at any range, even a continuous one.
+- **Fine:** `x < 500 and y > 3`. Each number is checked against its own limit,
+  which gives four combinations.
+- **Not fine:** `x + y < 500`, `start < end`, "spending must not exceed the
+  budget". Two changing numbers are compared with each other, so no fixed set
+  of regions captures the rule.
+
+**The workaround:** make the comparison itself a value, such as
+`over-budget: yes / no`, set by the *move* that causes it. This is honest only
+if some *move* in your rules really decides it.
+
+---
+
+## 4. Moves set values; they don't calculate them
+
+A *move* writes a named value:
+
+```
+    (set store.band large)          ✓   names a value
+    (set store.count (+ count 1))   ✗   calculates one: not in the language
+```
+
+A counter with a ceiling is fine: list its values (`zero one two three`). A
+counter with no ceiling is not.
+
+---
+
+## 5. Every check finishes
+
+There are no loops, no recursion and nothing that grows without limit, so a
+check always ends. That is why a *no* from ***Writ*** means no: it looked at
+everything.
+
+Tools like Alloy and TLA+'s checker search up to a size you choose, so their
+*no* means "not within that size". ***Writ*** takes the size from the *model*.
+
+---
+
+## 6. How big a model gets
+
+`writ check` prints one of two lines under the size:
+
+```
+regime: committing — no move can be undone
+```
+
+**Committing:** each *move* fills something in for good, as when you make
+design choices one at a time. These *models* stay small, and adding a rule
+makes the search smaller, because it removes options. Design and
+configuration problems look like this.
+
+```
+regime: reversible — 36 of 36 situations lie on cycles
+```
+
+**Reversible:** *moves* can be undone (the farmer can row back). Every value
+that can change multiplies the number of *states*. Puzzles, protocols and
+failure scenarios look like this. A small count means the *model* is mostly
+one-way with a small part that can go back and forth.
+
+**To keep a reversible model small**, mark the values that never change as
+`fixed`.
+
+---
+
+## 7. Too big to check?
+
+If a *model* is too big to check, the list of answers it would give is
+usually too long for anyone to want. The problem is the question, not the
+tool. Narrow it: fewer people, fewer values per slot, more `fixed`.
+
+---
+
+<details>
+<summary>The formal version, for readers of the kernel spec</summary>
+
+A schema is a finitely presented category whose object carriers are constant
+across states. An instance is a functor to Set with a fixed object part. Arrows
+marked `fixed` are wiring; the rest are cells, one per individual of the
+source. The state space is
 
 ```
     S  =  ∏  ( T_c  +  [vacatable_c] )
         cells
 ```
 
-with `+1` exactly when the arrow is `vacatable`: the schema *is* the state
-space. A **transition** is a partial endomorphism of S, defined on its guard
-`G_t ⊆ S`; the machine is `R*(s₀)` with `R = ⋃_t graph(t|G_t)`, and questions
-are CTL over that finite Kripke structure.
+A transition is a partial endomorphism of S, defined on its guard. The machine
+is the reachable part `R*(s₀)`, and questions are CTL over that finite Kripke
+structure.
 
----
+Condition 3 is a finite-index congruence: for a fact with range `V_f` and the
+predicates `Φ_f` that guards, laws and claims apply to it, let
+`v ~ v'` iff every `φ ∈ Φ_f` agrees on them. ***Writ*** holds the domain
+exactly when `~` has finite index on every fact's range, and carrying
+`V_f / ~` is then a quotient, not an over-approximation. `Φ` must factor
+through a product of per-fact quotients, which is why `x + y < 500` fails.
 
-## 2. Condition I — fixed identity
-
-The domain needs a **fixed, known cast**. Who reports to whom may vary (a
-cell, plus ⊥ if the post may be empty); a new department being founded cannot
-be represented. Naming the maximum cast and leaving some vacant is exact when
-there is a ceiling ("up to five signatories"), wrong when there is not. It is
-about identity, not size: a thousand named individuals are fine.
-
----
-
-## 3. Condition II — finite-index congruence relative to the questions
-
-A condition on the pair (domain, questions). For a fact `f` with range `V_f`,
-possibly infinite, let `Φ_f` be the predicates the guards, laws and claims
-apply to it:
-
-```
-    v ~ v'    iff    φ(v) = φ(v')   for every φ ∈ Φ_f
-```
-
-***Writ*** holds the domain faithfully exactly when `~` has **finite index** on
-every fact's range. Carrying the region `V_f / ~` instead of the value is
-then a **quotient, not an over-approximation** — no rule could tell values in
-one class apart. [mgtt2writ](https://github.com/mgt-tool/mgtt2writ) does this:
-`connection_count : ℤ` becomes `(below-500 at-or-above-500)`.
-
-### Where it breaks
-
-`Φ` must factor through a **product of per-fact finite quotients**:
-
-- `x < 500` factors — one fact against a constant, at any range size.
-- `x < 500 ∧ y > 3` factors — a 2 × 2 quotient.
-- `x + y < 500` **does not** — fixing x's region leaves y's threshold open.
-- `x < y` does not, for the same reason.
-
-> **Predicates that couple two varying quantities are what *Writ* cannot hold.**
-> A single quantity compared against fixed constants is always fine, however
-> large or continuous its range.
-
-`CHECK (start < end)` and "spend must not exceed budget" are couplings. The
-escape is to make the comparison a fact — an `over-budget : (yes no)` cell —
-honest only if some move really establishes it.
-
----
-
-## 4. Condition III — no computed content in updates
-
-An update writes a **named value**, not a function of the current one:
-
-```
-    (set store.band large)          ✓   names a member
-    (set store.count (+ count 1))   ✗   computes one
-```
-
-This is independent of II. A counter with no ceiling is outside the tool;
-one with a ceiling is an enumerated type.
-
----
-
-## 5. Condition IV — termination is grammatical
-
-No recursion, iteration or unbounded chains, so every model terminates and a
-negative answer is a census. A bounded search over a Turing-complete language
-cannot tell *no counterexample* from *none found*: **Alloy and TLC take the
-bound from the user; *Writ* takes it from the schema.**
-
----
-
-## 6. Two size regimes
-
-The `situations < 2 × designs` bound holds only in the first of two regimes.
-
-**Committing.** Every move strictly increases a measure (typically the filled
-cells), so reachable states are prefixes of complete assignments. With `aᵢ`
-candidates surviving at step i:
+In the committing regime, with `aᵢ` candidates surviving at step i:
 
 ```
     situations = Σ    ∏  aᵢ            designs = ∏ aᵢ
                 k≤n  i≤k                        i≤n
 ```
 
-With two or more candidates per step the earlier terms cannot double the
-last, so **tightening a constraint shrinks the search**. Design and
-configuration problems live here.
+so `situations < 2 × designs` once every step keeps two or more candidates.
+The reversible regime pays the sub-product `∏_c |T_c|`. The regime is measured
+from the phase partition that `writ graph` draws.
 
-**Reversible.** Moves can be undone, so you pay the sub-product `∏_c |T_c|`.
-Puzzles, protocols and failure models live here.
+See [kernel spec §2](kernel-spec.md#2-language-design) for why the language
+stops where it does, and
+[Appendix G](kernel-spec.md#appendix-g--problems-tractable-with-writ) for the
+domains that fit.
 
-`writ check` prints which, under the size line:
-
-```
-regime: committing — no move can be undone
-```
-
-or
-
-```
-regime: reversible — 36 of 36 situations lie on cycles
-```
-
-It is measured from the phase partition `writ graph` draws; a small count means a
-mostly one-way model around a reversible core. In the reversible regime every
-mutable cell multiplies the space, and the lever is `fixed`.
-
----
-
-## 7. The checklist
-
-A domain fits ***Writ*** when all four hold:
-
-1. **Fixed cast.** The things that exist are named in advance and do not come or
-   go. Relationships between them may vary freely.
-2. **Thresholds, not comparisons.** Every quantity enters the rules only through
-   comparisons against fixed constants — never against another varying quantity.
-3. **Settling, not computing.** What a move does is set a slot to a named value.
-4. **An answer set you would read.** A model is too big exactly when its answer
-   set is too big to have wanted — a fact about the question, not the tool.
+</details>
