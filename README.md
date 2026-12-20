@@ -60,43 +60,41 @@ The *model* says what exists, where it starts, and which *moves* are allowed:
 
 ```lisp
 ;; river.writ
-(schema river                              ; what exists
+(schema river                         ; what exists
   (type bank (left right))
-  (type traveler (arrow at (to bank)))
-  (type cargo    (arrow at (to bank) vacatable)))   ; eaten: on no bank
+  (type thing (arrow at (to bank))))  ; every thing is on a bank
 
-(instance start river                      ; where everything starts
-  (traveler farmer (at left))
-  (cargo wolf (at left)) (cargo goat (at left)) (cargo cabbage (at left)))
+(instance start river                 ; everything starts on the left
+  (thing farmer (at left))
+  (thing wolf (at left))
+  (thing goat (at left))
+  (thing cabbage (at left)))
 
 (use river)
 (initial start)
 
-(form safe                                 ; nobody is left alone with its prey
-  (not (or (and (is wolf.at left)  (is goat.at left)     (is farmer.at right))
-           (and (is wolf.at right) (is goat.at right)    (is farmer.at left))
-           (and (is goat.at left)  (is cabbage.at left)  (is farmer.at right))
-           (and (is goat.at right) (is cabbage.at right) (is farmer.at left)))))
+;; Danger: the goat is left with the wolf or the cabbage, without the farmer.
+(form (alone A B BANK)
+  (and (is A.at BANK) (is B.at BANK) (not (is farmer.at BANK))))
+(form danger
+  (or (alone wolf goat left)    (alone wolf goat right)
+      (alone goat cabbage left) (alone goat cabbage right)))
 
-(form (row NAME FROM TO)                   ; the farmer crosses alone
-  (transition NAME (when (and safe (is farmer.at FROM))) (do (set farmer.at TO))))
-
-(form (ferry NAME C FROM TO)               ; ... or with one passenger
+;; The farmer crosses alone, or takes one thing with him.
+;; Once something is in danger, it is too late: nobody moves.
+(form (cross NAME FROM TO)
   (transition NAME
-    (when (and safe (is farmer.at FROM) (is C.at FROM)))
-    (do (set farmer.at TO) (set C.at TO))))
-
-(form (eats NAME P Q BANK OTHER)           ; left alone, P eats Q
+    (when (and (not danger) (is farmer.at FROM)))
+    (do (set farmer.at TO))))
+(form (take NAME X FROM TO)
   (transition NAME
-    (when (and (is P.at BANK) (is Q.at BANK) (is farmer.at OTHER)))
-    (do (vacate Q.at))))
+    (when (and (not danger) (is farmer.at FROM) (is X.at FROM)))
+    (do (set farmer.at TO) (set X.at TO))))
 
-(row   cross-empty-LR left right)          (row   cross-empty-RL right left)
-(ferry cross-wolf-LR    wolf    left right) (ferry cross-wolf-RL    wolf    right left)
-(ferry cross-goat-LR    goat    left right) (ferry cross-goat-RL    goat    right left)
-(ferry cross-cabbage-LR cabbage left right) (ferry cross-cabbage-RL cabbage right left)
-(eats wolf-eats-goat-L    wolf goat    left right) (eats wolf-eats-goat-R    wolf goat    right left)
-(eats goat-eats-cabbage-L goat cabbage left right) (eats goat-eats-cabbage-R goat cabbage right left)
+(cross go-alone   left right)    (cross back-alone   right left)
+(take  go-wolf    wolf left right)    (take back-wolf    wolf right left)
+(take  go-goat    goat left right)    (take back-goat    goat right left)
+(take  go-cabbage cabbage left right) (take back-cabbage cabbage right left)
 ```
 
 The questions live in their own file:
@@ -116,29 +114,37 @@ The questions live in their own file:
 
 ```console
 $ writ check river.writ --claims river.claims
-states: 36   edges: 76
-regime: reversible — 28 of 36 situations lie on cycles
+states: 16   edges: 30
+regime: reversible — 10 of 16 situations lie on cycles
 gaps: none
-dead ends: none
+dead ends: 6
+  #1   reached by: go-alone                                                                               (farmer.at=right wolf.at=left goat.at=left cabbage.at=left)
+  #2   reached by: go-wolf                                                                                (farmer.at=right wolf.at=right goat.at=left cabbage.at=left)
+  #4   reached by: go-cabbage                                                                             (farmer.at=right wolf.at=left goat.at=left cabbage.at=right)
+  #8   reached by: go-goat, back-alone, go-wolf, back-alone                                               (farmer.at=left wolf.at=right goat.at=right cabbage.at=left)
+  #10  reached by: go-goat, back-alone, go-cabbage, back-alone                                            (farmer.at=left wolf.at=left goat.at=right cabbage.at=right)
+  #15  reached by: go-goat, back-alone, go-wolf, back-goat, go-cabbage, back-alone, go-goat, back-alone   (farmer.at=left wolf.at=right goat.at=right cabbage.at=right)
 holds  solvable
   "everything can reach the right bank intact"
-  witness:  1. cross-goat-LR      → #3   farmer.at: left → right, goat.at: left → right
-            2. cross-empty-RL     → #8   farmer.at: right → left
-            3. cross-wolf-LR      → #14   farmer.at: left → right, wolf.at: left → right
-            4. cross-goat-RL      → #22   farmer.at: right → left, goat.at: right → left
-            5. cross-cabbage-LR   → #30   farmer.at: left → right, cabbage.at: left → right
-            6. cross-empty-RL     → #33   farmer.at: right → left
-            7. cross-goat-LR      → #34   farmer.at: left → right, goat.at: left → right
+  witness:  1. go-goat      → #3   farmer.at: left → right, goat.at: left → right
+            2. back-alone   → #5   farmer.at: right → left
+            3. go-wolf      → #6   farmer.at: left → right, wolf.at: left → right
+            4. back-goat    → #9   farmer.at: right → left, goat.at: right → left
+            5. go-cabbage   → #12   farmer.at: left → right, cabbage.at: left → right
+            6. back-alone   → #13   farmer.at: right → left
+            7. go-goat      → #14   farmer.at: left → right, goat.at: left → right
 fails  no-blunders
   "from every reachable arrangement, the crossing can still succeed"
   stuck at: #1 (farmer.at=right wolf.at=left goat.at=left cabbage.at=left)
-  witness:  1. cross-empty-LR   → #1   farmer.at: left → right
+  witness:  1. go-alone   → #1   farmer.at: left → right
 certified: every answer re-derived from the model (writ-cert)
 ```
 
-The crossing works, and ***Writ*** prints the steps. But one careless first
-*move* leaves the wolf with the goat, and from there the crossing can't be
-saved.
+The crossing works, and ***Writ*** prints the steps: the goat goes *back* on
+step 4. It also lists six *dead ends*, the arrangements where something gets
+eaten, and shows that one careless first *move* (the farmer crossing alone)
+already leads to one. You never wrote those 16 *states*; ***Writ*** found them
+from the *rules*.
 
 **To write your own, start with [the tour](docs/tour.md).**
 
