@@ -1,23 +1,60 @@
-# writ
+# ***Writ***
 
 <img src="docs/images/writ-mark-200.png" alt="writ" width="120" align="left" hspace="16" vspace="4">
 
-**Model a rule-governed world; get every consequence back, with the route.**
+**Write down the rules. See everything they allow, and how.**
 
-writ is a small language and a model checker for finite, rule-governed
-systems: approval workflows, access rights, schema migrations, protocols,
-institutional rules. You describe the world — what exists, how things point at
-each other, which moves are allowed — and writ enumerates **every situation
-those rules can produce**. Then it answers your questions by exhaustion: *yes,
-and here is the route*, or *no, and none exists*.
+***Writ*** is a declarative, Turing-incomplete modelling language with an
+exhaustive model checker. It describes *rules* rather than computing, so every
+*model* is finite and every *state* gets checked. Each answer is then confirmed
+by an independent checker (proved correct in Lean).
+
+Put simply, ***Writ*** is a *small domain modelling language* and a *checker*
+for systems that run on rules: approvals, access rights, deployments,
+database migrations, protocols. You describe what exists and which *moves*
+are allowed. ***Writ*** tries every possible sequence of *moves*, then answers
+your questions: *yes, and here are the steps*, or *no, this can never
+happen*.
 
 <br clear="left">
 
+## Why
+
+Rule-based systems rarely fail because of one bad rule. They fail when good
+rules combine:
+
+- A large expense needs two approvals. One person with two roles approves it
+  twice.
+- Offboarding removes a leaver from every group. The admin access they were
+  once given directly, not through a group, stays.
+- A payment is retried after a lost reply, and the customer pays twice.
+- The runbook says a release can always be rolled back. But the release's
+  migration drops a column the old version reads, so once it has run, the
+  rollback can only fail.
+
+Reviews check one rule at a time. Tests check the cases someone thought of.
+Neither can promise *this never happens*. ***Writ*** can, because it checks
+every case.
+
+## What you can ask
+
+| Question | Answer |
+|---|---|
+| Can this bad thing ever happen? | the steps that lead to it, or *never* |
+| Is there a way to reach this goal? | the shortest list of steps |
+| Can we get stuck for good? | every *point of no return* |
+| Does this rule always hold? | which *moves* break it, and how |
+| Where do the rules say nothing? | each place they stop |
+| What did my change break? | promises kept, lost and gained |
+
+Worked examples for each:
+[writ-problems](https://github.com/writ-lang/writ-problems).
+
 ## A taste
 
-The river crossing: a farmer ferries a wolf, a goat and a cabbage; left alone,
-the wolf eats the goat and the goat eats the cabbage. The model lives in
-`river.writ`; the questions live beside it:
+A farmer must ferry a wolf, a goat and a cabbage across a river. Left alone,
+the wolf eats the goat and the goat eats the cabbage. The rules live in
+`river.writ`; the questions live in their own file:
 
 ```lisp
 ;; river.claims
@@ -54,32 +91,33 @@ fails  no-blunders
 certified: every answer re-derived from the model (writ-cert)
 ```
 
-The crossing is possible, and writ prints it — goat brought *back* on move 4.
-But one careless first move strands a predator with its prey, and from there
-nothing can be saved. The last line says a second, independent checker agreed.
+The crossing works, and ***Writ*** prints the steps. But one careless first
+*move* leaves the wolf with the goat, and from there the crossing can't be
+saved.
 
-**To write your own, start with [the tour](docs/tour.md)**: ten runnable steps
-from a three-line model to the whole language.
+**To write your own, start with [the tour](docs/tour.md).**
 
-## Why writ
+## How it compares
 
-Model checkers like Alloy or TLC search up to a size *you* choose, so "no
-counterexample" always means "none within that bound". In writ the bound comes
-from the model itself: the language has no numbers, no recursion and no
-unbounded chains, so the set of situations is finite by construction. "No
-reachable situation breaks this rule" is therefore a census, not a search that
-gave up.
+How ***Writ*** differs from state machines, TLA+, Alloy and tests:
+[docs/comparison.md](docs/comparison.md).
 
-That restriction fits more domains than it sounds: anything with a fixed cast,
-where moves set a slot to a name and quantities are compared against
-constants. [docs/tractability.md](docs/tractability.md) is the test, and
-[writ-problems](https://github.com/writ-lang/writ-problems) has worked models —
-access and privilege, case-work, institutional design, two-phase commit,
-schema migrations, scheduling, puzzles.
+## When you don't need ***Writ***
 
-And every answer is checked twice: `writ check` writes a certificate, and
-`writ-cert` — a checker proved sound in Lean — re-derives the answer from the
-model ([docs/certificates.md](docs/certificates.md)).
+- **Your rules do arithmetic.** A budget that shrinks with each purchase, or
+  a total compared to a limit. (Checking one value against a fixed threshold,
+  like "over 500", is fine.)
+- **New things keep appearing.** Users sign up, orders get created, with no
+  upper bound. (A fixed set is fine, even a large one: "up to five
+  signatories" works.)
+- **The question is about time or chance.** "Within 30 seconds", "99.9% of
+  the time".
+- **You want to test the code itself.** Use tests. ***Writ*** checks the
+  *rules* the code is meant to follow.
+- **Very many independent parts.** Thousands of machines, each with its own
+  *state*, are too many combinations to check one by one.
+
+Not sure? See [docs/tractability.md](docs/tractability.md).
 
 ## Install
 
@@ -114,13 +152,13 @@ Without it, reports end `not certified`.
 
 | Command | What it answers |
 |---|---|
-| `writ check MODEL [--claims F]` | size, gaps, dead ends, law violations; each property `holds` / `fails` with a route |
-| `writ show MODEL --at N` | what situation N is, how to reach it, every move out |
+| `writ check MODEL [--claims F]` | size, *gaps*, *dead ends*, *law* violations; each *property* `holds` / `fails` with a *route* |
+| `writ show MODEL --at N` | what *situation* N is, how to reach it, every *move* out |
 | `writ compare OLD NEW` | which guarantees an edit kept, **LOST** and gained (`--git R1 R2 MODEL` across revisions) |
-| `writ query MODEL NAME` | a named query's matching bindings |
+| `writ query MODEL NAME` | a named *query*'s matching bindings |
 | `writ derive MODEL RULES R` | a relation from a `.rules` file; `--why` shows the derivation ([docs/interrogator.md](docs/interrogator.md)) |
-| `writ graph MODEL` | the state space as a picture (D2, DOT or JSON) |
-| `writ sql SCHEMA.sql` | a database schema read as a model — and `writ sql MODEL` back to DDL |
+| `writ graph MODEL` | the *state space* as a picture (D2, DOT or JSON) |
+| `writ sql SCHEMA.sql` | a database schema read as a *model* — and `writ sql MODEL` back to DDL |
 
 `writ help VERB` has the details; `--json` gives any answer as one object
 ([docs/json.md](docs/json.md)). Exit status: **0** clean, **1** a finding,
@@ -131,7 +169,7 @@ outline. The [VS Code client](https://github.com/writ-lang/writ-vscode) finds
 it on `PATH`.
 
 **From an AI assistant**: `writ-mcp` lets an assistant check a system with
-writ instead of guessing — and it cannot quietly cheat: your questions stay
+***Writ*** instead of guessing — and it cannot quietly cheat: your questions stay
 pinned, every check reports what an edit **LOST**, and answers are certified.
 In Claude Code:
 
@@ -148,7 +186,8 @@ Other clients, pinning your questions, and what each tool does:
 - [docs/tour.md](docs/tour.md) — learn the language, step by step.
 - [docs/kernel-spec.md](docs/kernel-spec.md) — the language, normative.
 - [docs/tractability.md](docs/tractability.md) — whether a problem fits.
-- [docs/mcp.md](docs/mcp.md) — using writ from an AI assistant.
+- [docs/comparison.md](docs/comparison.md) — ***Writ*** next to other tools.
+- [docs/mcp.md](docs/mcp.md) — using ***Writ*** from an AI assistant.
 - [docs/interrogator.md](docs/interrogator.md) — `.rules` and `writ derive`.
 - [docs/certificates.md](docs/certificates.md) and [lean/](lean/) — the certificate checker.
 - [docs/json.md](docs/json.md), [docs/bridges.md](docs/bridges.md) — the JSON
@@ -172,7 +211,7 @@ Not yet built: schema dictionaries (kernel spec §16.4) and `writ solve`.
 ## License
 
 Copyright (C) 2026 Alex Kunich. [AGPL-3.0-or-later](LICENSE): if you
-distribute a modified writ, or offer it to users over a network, its source
+distribute a modified ***Writ***, or offer it to users over a network, its source
 must be available under the same license. Your models are your own:
 [LICENSE.exception](LICENSE.exception) covers them, everything the tool
 emits, and the bundled standard library.
