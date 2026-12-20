@@ -52,9 +52,54 @@ Worked examples for each:
 
 ## A taste
 
-A farmer must ferry a wolf, a goat and a cabbage across a river. Left alone,
-the wolf eats the goat and the goat eats the cabbage. The rules live in
-`river.writ`; the questions live in their own file:
+A farmer must ferry a wolf, a goat and a cabbage across a river. The boat
+holds the farmer and one passenger. Left alone, the wolf eats the goat and the
+goat eats the cabbage.
+
+The *model* says what exists, where it starts, and which *moves* are allowed:
+
+```lisp
+;; river.writ
+(schema river                              ; what exists
+  (type bank (left right))
+  (type traveler (arrow at (to bank)))
+  (type cargo    (arrow at (to bank) vacatable)))   ; eaten: on no bank
+
+(instance start river                      ; where everything starts
+  (traveler farmer (at left))
+  (cargo wolf (at left)) (cargo goat (at left)) (cargo cabbage (at left)))
+
+(use river)
+(initial start)
+
+(form safe                                 ; nobody is left alone with its prey
+  (not (or (and (is wolf.at left)  (is goat.at left)     (is farmer.at right))
+           (and (is wolf.at right) (is goat.at right)    (is farmer.at left))
+           (and (is goat.at left)  (is cabbage.at left)  (is farmer.at right))
+           (and (is goat.at right) (is cabbage.at right) (is farmer.at left)))))
+
+(form (row NAME FROM TO)                   ; the farmer crosses alone
+  (transition NAME (when (and safe (is farmer.at FROM))) (do (set farmer.at TO))))
+
+(form (ferry NAME C FROM TO)               ; ... or with one passenger
+  (transition NAME
+    (when (and safe (is farmer.at FROM) (is C.at FROM)))
+    (do (set farmer.at TO) (set C.at TO))))
+
+(form (eats NAME P Q BANK OTHER)           ; left alone, P eats Q
+  (transition NAME
+    (when (and (is P.at BANK) (is Q.at BANK) (is farmer.at OTHER)))
+    (do (vacate Q.at))))
+
+(row   cross-empty-LR left right)          (row   cross-empty-RL right left)
+(ferry cross-wolf-LR    wolf    left right) (ferry cross-wolf-RL    wolf    right left)
+(ferry cross-goat-LR    goat    left right) (ferry cross-goat-RL    goat    right left)
+(ferry cross-cabbage-LR cabbage left right) (ferry cross-cabbage-RL cabbage right left)
+(eats wolf-eats-goat-L    wolf goat    left right) (eats wolf-eats-goat-R    wolf goat    right left)
+(eats goat-eats-cabbage-L goat cabbage left right) (eats goat-eats-cabbage-R goat cabbage right left)
+```
+
+The questions live in their own file:
 
 ```lisp
 ;; river.claims
