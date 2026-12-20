@@ -1,6 +1,6 @@
-# Writ — Language Specification
+# ***Writ*** — Language Specification
 
-*New to Writ? Start with **[the tour](tour.md)** — ten runnable steps, each a
+*New to **Writ**? Start with **[the tour](tour.md)** — ten runnable steps, each a
 complete model, ending in a one-page cheat sheet of all twenty-six words.
 This document is the reference: precise, normative, and not meant to be read
 front to back first.*
@@ -40,9 +40,9 @@ front to back first.*
   - [D — The island](#appendix-d--the-island)
   - [E — Why seven ideas](#appendix-e--why-seven-ideas-no-more-no-fewer)
   - [F — The wish list, answered](#appendix-f--the-wish-list-answered)
-  - [G — Problems tractable with Writ](#appendix-g--problems-tractable-with-writ)
+  - [G — Problems tractable with ***Writ***](#appendix-g--problems-tractable-with-writ)
   - [H — Design notes: neighbouring languages](#appendix-h--design-notes-neighbouring-languages)
-  - [I — Writ as a category-theory workbench](#appendix-i--writ-as-a-category-theory-workbench)
+  - [I — ***Writ*** as a category-theory workbench](#appendix-i--writ-as-a-category-theory-workbench)
   - [J — Categorical cheat-sheet](#appendix-j--categorical-cheat-sheet)
 
 ## Prologue
@@ -103,8 +103,8 @@ list:
 
 ---
 
-Writ is a language for modelling rule-governed worlds and proving facts
-about their consequences. A Writ model consists of:
+***Writ*** is a language for modelling rule-governed worlds and proving facts
+about their consequences. A ***Writ*** model consists of:
 
 - a **schema** — the kinds of things that exist, the typed arrows
   between them, and the laws that certain arrow-chains must agree;
@@ -181,7 +181,7 @@ derivable from the rest — is Appendix E.
 
 ## 2. Language design
 
-The seven ideas say what Writ commits to; this section says why the
+The seven ideas say what ***Writ*** commits to; this section says why the
 language has the shape it does. Everything follows from one demand: **a
 model must denote a finite object the tool can hold entire** — one that
 can be built, walked, exported and diffed.
@@ -199,7 +199,7 @@ author to supply the proof. Or it can explore for a while and report what
 it found — and when it finds nothing, that is not the same as there being
 nothing.
 
-Writ gives up that expressive power. What it gets back is answers. A model
+***Writ*** gives up that expressive power. What it gets back is answers. A model
 denotes one finite object, the tool builds all of it, and a question is
 settled by looking at every situation once.
 
@@ -289,7 +289,7 @@ each has a section of its own below:
   and arrows.** A payment points at whoever signed it, a person points at
   a department. Kinds of things, and named connections between them, is
   exactly what an *olog* is — a notation that already exists for this —
-  so Writ starts there rather than inventing one, and then lets the
+  so ***Writ*** starts there rather than inventing one, and then lets the
   arrangement change (§2.1, §2.2).
 - **Some of the pointing is missing, and that is part of the domain.**
   An unsigned payment has a signer slot with nothing in it. That is not a
@@ -321,7 +321,7 @@ begins like this:
     a goat  ──at──▶  a bank
 
 That is the whole notation. Four things follow from it, and they are why
-Writ starts here rather than anywhere else.
+***Writ*** starts here rather than anywhere else.
 
 **You cannot avoid saying what exists.** There is no way to write that
 arrow without first admitting there is such a thing as a bank. Most
@@ -340,7 +340,7 @@ it is following arrows one at a time. Nothing is worked out.
 **A rule is two paths that have to end in the same place.** "The
 investigating agency and the prosecuting agency must be the same" is not
 a remark in the margin: it is two routes out of one box, required to
-agree. That is what an olog offers in place of prose, and Writ keeps it
+agree. That is what an olog offers in place of prose, and ***Writ*** keeps it
 (§8.6).
 
 **The shape and one filling of it are separate documents.** The kinds of
@@ -350,13 +350,13 @@ this shape" is a question with an answer, and one shape can be
 translated into another — including into an older version of itself —
 with the translation itself checkable (§16.4).
 
-Writ keeps all four whole. What it does not get from an olog is
+***Writ*** keeps all four whole. What it does not get from an olog is
 everything the Prologue's puzzles ask for beyond the map, because an olog
 is a **photograph**:
 
 - **No time.** The farmer can row, but a photograph does not change:
   there is no way to say the goat is on the left bank now and the right
-  bank next. *(Writ adds transitions, §10.)*
+  bank next. *(**Writ** adds transitions, §10.)*
 - **No possibility.** "Can everything reach the far bank?" cannot be put
   to a photograph at all. It is a question about what might follow, and
   nothing follows a photograph. *(The generated space, §12; the
@@ -371,27 +371,27 @@ is a **photograph**:
 - **No evidence.** A rule that fails leaves nothing behind: no crossing
   to print, no route to the blunder. *(Witnesses, §15–16.)*
 
-Writ is the olog kept whole, plus exactly these five changes and nothing
+***Writ*** is the olog kept whole, plus exactly these five changes and nothing
 else. Appendix F maps them back to the Prologue's twelve wishes one by
 one.
 
 **Four of the five are additions.** Time, possibility, violation and
-evidence are all structure an olog does not carry, and Writ brings them.
+evidence are all structure an olog does not carry, and ***Writ*** brings them.
 
 **The third is not an addition. It is a subtraction.** An olog's arrows
 must answer, for every thing: ask any wolf where it is and there has to
-be a bank at the end of the arrow. Writ drops that requirement, and an
+be a bank at the end of the arrow. ***Writ*** drops that requirement, and an
 arrow is allowed to answer nothing at all.
 
 That sounds like a small liberty. It is the one that mattered most: in
 the domains this language is for, having no answer is ordinary rather
 than exceptional — the goat is eaten, the office is unfilled, the statute
 says nothing about the case in front of you. An olog with that
-requirement removed is a **partial** olog, and that is what a writ schema
+requirement removed is a **partial** olog, and that is what a ***Writ*** schema
 is (§2.3).
 
 *The name is from §1's third idea rather than from any of this: a model
-is a small text, and its meaning is that text — writ large.*
+is a small text, and its meaning is that text — **Writ** large.*
 
 ### 2.2 The meaning is generated, not written
 
@@ -418,7 +418,7 @@ vary, no coverage figure.
 
 ### 2.3 The arrows are partial
 
-An olog's arrows are total: every arrow answers, for every thing. A writ
+An olog's arrows are total: every arrow answers, for every thing. A ***Writ***
 arrow may be declared `vacatable`, and then answer nothing (§8.3). That
 relaxation is the first of the seven ideas (§1), and the one the rest of
 this section prices.
@@ -472,14 +472,14 @@ apply, a statute says nothing. A total map misreports all three.
 
 ### 2.4 The language stops short of computation
 
-Writ is not Turing-complete, and not by oversight. There are no numbers
+***Writ*** is not Turing-complete, and not by oversight. There are no numbers
 and no arithmetic; no recursion and no iteration; no unbounded chains —
 a chain is a literal finite word (§8.5); `some` ranges over a roster;
 and forms expand once, against earlier forms only (§11.1). Every list in
 the language is finite, so the situation space is bounded by a product
 of finite domains (§12.4). **Termination is not a property a model can
 lose. It is a property of the grammar** — there is no such thing as a
-Writ model that fails to have a meaning.
+***Writ*** model that fails to have a meaning.
 
 **What that buys is the negative answer.** By Rice's theorem every
 non-trivial semantic question about a Turing-complete language is
@@ -513,7 +513,7 @@ Three further returns, none available over an unbounded space:
 quantification over infinitely many cases, no "for every *n*". A domain
 with genuine numeric content must be abstracted to the finitely many
 distinctions its questions turn on; where no such abstraction is honest,
-Writ is the wrong tool (Appendix G). The bet is that rule-governed
+***Writ*** is the wrong tool (Appendix G). The bet is that rule-governed
 worlds — statutes, architectures, protocols, procedures — are made of
 distinctions rather than of computation.
 
@@ -523,7 +523,7 @@ dropping it: unbounded domains with bounded checking or sampling, and
 
 ### 2.5 The notation is s-expressions
 
-Everything in Writ is one shape: a parenthesised list whose head is a
+Everything in ***Writ*** is one shape: a parenthesised list whose head is a
 word. There is no expression sub-language, no operator table, no
 precedence, no order of evaluation; the collected grammar is Appendix A,
 and it is a page. There is no exception and no infix token: a form's
@@ -552,7 +552,7 @@ Which is why:
   therefore safe.** `form` renames and pastes; it cannot compute
   (§11.1). A rewrite that weak is only *definable* over a uniform tree
   surface, and its weakness is what keeps every error pointing at a line
-  the author wrote, with the expansion shown. Writ takes Lisp's surface
+  the author wrote, with the expansion shown. ***Writ*** takes Lisp's surface
   and refuses Lisp's power — Appendix E names computing macros as the
   neighbour this declines.
 - **A model can be data for another model.** `writ control` emits the
@@ -711,7 +711,7 @@ commute.)*
 
 ### 5.1 Datums
 
-- Writ text is s-expressions: **atoms** and parenthesised **lists**,
+- ***Writ*** text is s-expressions: **atoms** and parenthesised **lists**,
   collectively **datums**.
 - `;` begins a comment running to end of line.
 - Quoted atoms (`"…"`) carry spaces and punctuation; escapes are
@@ -2034,7 +2034,7 @@ or grant something no puzzle asked for.*
 | 11 — compound moves named, tool unchanged                | `form`                                    | §11                |
 | 12 — questions kept apart from the puzzles               | claims files                                | §16                |
 
-# Appendix G — Problems tractable with Writ
+# Appendix G — Problems tractable with ***Writ***
 
 *A problem fits when its world has finitely many kinds of pieces, its
 rules read as "only if … then this changes", its laws read as "these two
@@ -2165,7 +2165,7 @@ formal-methods practitioner. Weighing those two costs against a new
 small language is the build-versus-adopt decision; this specification is
 the build branch.
 
-# Appendix I — Writ as a category-theory workbench
+# Appendix I — ***Writ*** as a category-theory workbench
 
 *How each classical categorical concept — category, functor, natural
 transformation, limit, pullback, colimit, adjunction — is expressed in
@@ -2191,7 +2191,7 @@ All examples use the running example of §4.
 
 ## I.1 Categories
 
-Writ contains **three** categories per model — two presented, one derived.
+***Writ*** contains **three** categories per model — two presented, one derived.
 
 **The world category** is what `schema` declares (§8): objects are types,
 morphisms are arrows and their composites (paths), and equations impose
@@ -2214,7 +2214,7 @@ every witness is one of its morphisms.
 
 ## I.2 Functors
 
-Writ contains **five** functors, in three homes. None is a kernel keyword.
+***Writ*** contains **five** functors, in three homes. None is a kernel keyword.
 
 **Functor 1 — the instance.** `instance` *is* a functor from the world
 category to Par(FinSet) (§9.1): open types go to rosters, enumerated
@@ -2319,7 +2319,7 @@ Products (span, no equation) and equalizers (one arrow pair, one
 equation) follow the identical pattern: shape in the language,
 universality in the tool. The split is principled, not accidental — the
 shape is *ontology* (what a joint delegation is), universality is a
-*claim about an instance* (this roster is exhaustive), and Writ keeps
+*claim about an instance* (this roster is exhaustive), and ***Writ*** keeps
 ontology and claims in different places by design (Pivotal idea 4).
 
 ## I.5 Colimits and pushouts
@@ -2347,7 +2347,7 @@ plain bookkeeping.
 
 ## I.6 Adjunctions
 
-Adjunctions in Writ are **theory that guarantees the verbs compose** —
+Adjunctions in ***Writ*** are **theory that guarantees the verbs compose** —
 never syntax. Two of them are present.
 
 **Data migration: Δ ⊣ Σ ⊣ Π.** A schema functor F : S → T induces, on
@@ -2374,7 +2374,7 @@ this adjunction, stated as semantics.
 
 # Appendix J — Categorical cheat-sheet
 
-| Concept                      | Writ expression                                   | Checked / computed by                               |
+| Concept                      | ***Writ*** expression                                   | Checked / computed by                               |
 | ---------------------------- | ------------------------------------------------ | --------------------------------------------------- |
 | Category (presented)         | `schema` — types, arrows, equations              | build: dom/cod chains, path typing                  |
 | Category (derived)           | state category — free on the reachable graph     | interrogator: enumeration                           |

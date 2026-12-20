@@ -1,6 +1,6 @@
-# What makes a domain tractable by Writ
+# What makes a domain tractable by ***Writ***
 
-The test for whether Writ can hold a new domain.
+The test for whether ***Writ*** can hold a new domain.
 [Kernel spec §2](kernel-spec.md#2-language-design) says why the language refuses what it
 does; [Appendix G](kernel-spec.md#appendix-g--problems-tractable-with-writ)
 lists domains that fit.
@@ -50,7 +50,7 @@ apply to it:
     v ~ v'    iff    φ(v) = φ(v')   for every φ ∈ Φ_f
 ```
 
-Writ holds the domain faithfully exactly when `~` has **finite index** on
+***Writ*** holds the domain faithfully exactly when `~` has **finite index** on
 every fact's range. Carrying the region `V_f / ~` instead of the value is
 then a **quotient, not an over-approximation** — no rule could tell values in
 one class apart. [mgtt2writ](https://github.com/mgt-tool/mgtt2writ) does this:
@@ -65,7 +65,7 @@ one class apart. [mgtt2writ](https://github.com/mgt-tool/mgtt2writ) does this:
 - `x + y < 500` **does not** — fixing x's region leaves y's threshold open.
 - `x < y` does not, for the same reason.
 
-> **Predicates that couple two varying quantities are what Writ cannot hold.**
+> **Predicates that couple two varying quantities are what *Writ* cannot hold.**
 > A single quantity compared against fixed constants is always fine, however
 > large or continuous its range.
 
@@ -94,7 +94,7 @@ one with a ceiling is an enumerated type.
 No recursion, iteration or unbounded chains, so every model terminates and a
 negative answer is a census. A bounded search over a Turing-complete language
 cannot tell *no counterexample* from *none found*: **Alloy and TLC take the
-bound from the user; Writ takes it from the schema.**
+bound from the user; *Writ* takes it from the schema.**
 
 ---
 
@@ -138,7 +138,7 @@ mutable cell multiplies the space, and the lever is `fixed`.
 
 ## 7. The checklist
 
-A domain fits Writ when all four hold:
+A domain fits ***Writ*** when all four hold:
 
 1. **Fixed cast.** The things that exist are named in advance and do not come or
    go. Relationships between them may vary freely.
