@@ -19,7 +19,7 @@ a product.)
 
 ## 1. Cut each quantity by the constants the rules mention
 
-Writ has no numbers, so a bridge **quotients** them: cut a value's range into
+***Writ*** has no numbers, so a bridge **quotients** them: cut a value's range into
 the regions on which every predicate in the artifact is constant, and make each
 region a member of an enumerated type. `connection_count < 500` gives
 `below-500` and `at-or-above-500`, and nothing is lost, because nothing in the
@@ -64,7 +64,7 @@ Names are global across the loaded universe and cannot be redeclared (kernel
 §7), so an artifact identifier that collides with a type, arrow, member or
 `vacant` becomes a parse error its author never wrote. Keep a reserved set and
 refuse a collision with the artifact's own name in the message
-(`to_writ.py`'s `RESERVED`). Slugify identifiers to Writ's atom syntax, keep
+(`to_writ.py`'s `RESERVED`). Slugify identifiers to ***Writ***'s atom syntax, keep
 display labels outside the model, and never invent a name the artifact cannot
 be asked about.
 

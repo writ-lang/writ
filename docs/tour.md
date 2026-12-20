@@ -1,4 +1,4 @@
-# A tour of Writ
+# A tour of ***Writ***
 
 Ten runnable steps, each adding a few words, ending with [the whole language
 on one page](#cheat-sheet); [`kernel-spec.md`](kernel-spec.md) is the

@@ -3,7 +3,7 @@
 Every `writ check` writes `MODEL.cert.json` beside the model (`--certificate
 FILE` to put it elsewhere, `--no-certificate` to skip it) — everything a second
 checker needs to re-derive the report — and hands it at once to `writ-cert`,
-compiled from [`lean/`](../lean/) and shipped in writ's image. Its verdict is
+compiled from [`lean/`](../lean/) and shipped in ***Writ***'s image. Its verdict is
 the report's last line:
 
 ```console
@@ -37,7 +37,7 @@ verdict: every answer certified
 
 ## Why
 
-writ's negative answers — *no* reachable situation breaks the law, *every* run
+***Writ***'s negative answers — *no* reachable situation breaks the law, *every* run
 decides — otherwise rest on one OCaml engine. The certificate lets another
 program check them against the kernel-spec semantics (§10, §12, §16.1), so an
 engine bug is caught instead of believed.
@@ -46,9 +46,9 @@ engine bug is caught instead of believed.
 
 | Trusted (not re-checked)                         | Checked                                                  |
 |--------------------------------------------------|----------------------------------------------------------|
-| writ's reader, `load` resolution and form expansion — the certificate's `model` is what they produced | the state space: the checker builds its own and proves it is exactly the reachable one |
-| writ's `n/a` decision (a formula naming structure the schema lacks) | every `holds` / `fails` verdict, all four modalities, fairness included |
-| the Lean kernel and, for `writ-cert` itself, the Lean compiler | every witness: a real route, landing where writ says, and shortest |
+| ***Writ***'s reader, `load` resolution and form expansion — the certificate's `model` is what they produced | the state space: the checker builds its own and proves it is exactly the reachable one |
+| ***Writ***'s `n/a` decision (a formula naming structure the schema lacks) | every `holds` / `fails` verdict, all four modalities, fairness included |
+| the Lean kernel and, for `writ-cert` itself, the Lean compiler | every witness: a real route, landing where ***Writ*** says, and shortest |
 |                                                  | the counts: states (pairwise distinct), edges, law violations, dead ends, gap sites |
 
 The checker's own search (breadth-first, Tarjan, Emerson–Lei) is unproved; only
@@ -57,7 +57,7 @@ an answer (`uncertified`), never produce a wrong one.
 
 ## The format (version 2)
 
-One JSON object — the question, and writ's answer:
+One JSON object — the question, and ***Writ***'s answer:
 
 ```json
 {
@@ -85,13 +85,13 @@ One JSON object — the question, and writ's answer:
   `["is", PATH, RHS]`, `["defined", PATH]`, `["some", X, TYPE, G]`. A PATH is
   `[root, step…]`; an RHS is `{"lit": V}` or `{"chain": PATH}`. **Effects** are
   `["set", PATH, RHS]`, `["vacate", PATH]`, `["gap", MSG]`.
-- **properties** are the questions, lowered; `applicable` is writ's n/a test.
+- **properties** are the questions, lowered; `applicable` is ***Writ***'s n/a test.
 - **report** is the answer being certified, unchanged.
 
 The certificate carries no state graph: the model determines it, and
 `reach_iff` holds for any graph that passes the check. The checker explores the
-model itself in writ's breadth-first order, so a situation index means the same
-situation to both. (Version 1 also carried writ's graph, which made
+model itself in ***Writ***'s breadth-first order, so a situation index means the same
+situation to both. (Version 1 also carried ***Writ***'s graph, which made
 certificates about 20 times larger.)
 
 ## The checker

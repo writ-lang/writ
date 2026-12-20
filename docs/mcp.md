@@ -1,24 +1,24 @@
-# writ for AI assistants (MCP)
+# ***Writ*** for AI assistants (MCP)
 
 `writ-mcp` lets an AI assistant — Claude Code, Claude Desktop, Cursor, any
-MCP client — check rule-governed systems with writ instead of reasoning about
+MCP client — check rule-governed systems with ***Writ*** instead of reasoning about
 them in its head.
 
 ## What it gives you
 
 Ask an assistant "can a case ever get stuck?" or "is this migration plan safe
-mid-rollout?" and it will usually answer confidently. With writ it writes the
-rules down as a model, writ explores **every** reachable situation, and the
+mid-rollout?" and it will usually answer confidently. With ***Writ*** it writes the
+rules down as a model, ***Writ*** explores **every** reachable situation, and the
 answer comes back as a verdict with the route that proves it. The assistant
-proposes; writ decides. You get:
+proposes; ***Writ*** decides. You get:
 
 - **answers you can check**: `holds` or `fails`, each with a concrete route —
   not a plausible paragraph;
-- **"never" that means never**: writ's models are finite by construction, so
+- **"never" that means never**: ***Writ***'s models are finite by construction, so
   "no situation breaks this rule" is a census, not a search that gave up;
 - **an assistant that cannot quietly cheat**. Asked to make a check pass, an
   agent can weaken the model or the question instead of fixing the design.
-  writ guards against both:
+  ***Writ*** guards against both:
   - **your questions are pinned** — the server reads `.claims` files from your
     directory, whatever path the assistant passes;
   - **every check reports what the last edit LOST**, including a question made
@@ -48,7 +48,7 @@ assistant cannot present it as done.
 ## Install
 
 **Claude Code** — install the plugin. It brings the server and a skill that
-tells Claude when writ is the right tool. It needs only Docker:
+tells Claude when ***Writ*** is the right tool. It needs only Docker:
 
 ```
 /plugin marketplace add writ-lang/writ
@@ -57,9 +57,9 @@ tells Claude when writ is the right tool. It needs only Docker:
 
 The first call pulls `ghcr.io/writ-lang/writ` (pinned to the plugin's version).
 Your working directory is mounted read-only, so models must live inside it. To
-use a writ installed on your machine instead of Docker, set `WRIT_MCP_NATIVE=1`.
+use a ***Writ*** installed on your machine instead of Docker, set `WRIT_MCP_NATIVE=1`.
 
-**Any other MCP client, with writ installed** (release tarball or
+**Any other MCP client, with *Writ* installed** (release tarball or
 `make install-writ`):
 
 ```json
@@ -101,7 +101,7 @@ assistant's to change; the questions stay yours.
 Describe the system and the question in plain words, and say you want it
 checked with writ. The assistant writes the model and claims, calls the tools,
 and revises the model until your questions hold — or shows you why they cannot.
-It needs no Writ documentation from you: the server teaches the language itself
+It needs no ***Writ*** documentation from you: the server teaches the language itself
 (below).
 
 | Tool | Arguments | Answers |
@@ -129,7 +129,7 @@ Every tool takes `json: true` for the same answer as one JSON object
 
 ### How an assistant learns the language
 
-- **`instructions`** on initialize: what writ is, the workflow
+- **`instructions`** on initialize: what ***Writ*** is, the workflow
   (`writ_validate` → `writ_check` → `writ_show` → `writ_compare`), and that
   `n/a` is a failure. Some clients drop these, so nothing depends on them.
 - **`writ_guide`**: topics `index`, `syntax.model`, `syntax.claims`,
@@ -180,16 +180,16 @@ The search stops at `max_situations` (default 200 000, at most 2 000 000) or
 every mutable cell's domain), each property marked undecided, and the cells
 that took the most values, the ones to shrink.
 
-Read a reply's last lines first. `NOT CERTIFIED` means writ itself got
+Read a reply's last lines first. `NOT CERTIFIED` means ***Writ*** itself got
 something wrong — report it rather than work around it. A `LOST` guarantee or
 an `n/a` property is a failure, even when everything else holds.
 
 ## When it does not work
 
-- **"could not pull" / no Docker**: install Docker, or install writ and set
+- **"could not pull" / no Docker**: install Docker, or install ***Writ*** and set
   `WRIT_MCP_NATIVE=1`.
 - **A model "not found"** with the plugin: it is outside the directory Claude
   Code started in, which is all the container can see.
-- **`not certified: writ-cert is not installed`**: a source-built writ without
+- **`not certified: writ-cert is not installed`**: a source-built ***Writ*** without
   `writ-cert`; the answers stand but are not re-derived. The image and release
   tarballs include it.
