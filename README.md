@@ -56,34 +56,22 @@ A farmer must ferry a wolf, a goat and a cabbage across a river. The boat
 holds the farmer and one passenger. Left alone, the wolf eats the goat and the
 goat eats the cabbage.
 
-The *model* says what exists, where it starts, and which *moves* are allowed:
+The vocabulary of the river world goes in a *library*, so other puzzles can
+reuse it:
 
 ```lisp
-;; river.writ
-;; A model has five parts: what exists, where it starts, its rules, the kinds
-;; of move, and the moves themselves.
+;; river.lib.writ
+;; A library: the vocabulary of the river world, written once. Any model can
+;; `load` it, so many puzzles (a bigger boat, a fourth passenger) can share it.
 
-;; ── 1. What exists ──────────────────────────────────────────────────────────
+;; ── What exists ─────────────────────────────────────────────────────────────
 ;; Two banks, and things that are each on one of them.
 (schema river
   (type bank (left right))
   (type thing (arrow at (to bank))))
 
-;; ── 2. Where it starts ──────────────────────────────────────────────────────
-;; One arrangement of the things: here, everyone on the left bank.
-(instance everyone-left river
-  (thing farmer (at left))
-  (thing wolf (at left))
-  (thing goat (at left))
-  (thing cabbage (at left)))
-
-;; Not commands, just labels: this model's world is `river`,
-;; and its first arrangement is `everyone-left`.
-(use river)
-(initial everyone-left)
-
-;; ── 3. Rules, as named conditions ───────────────────────────────────────────
-;; A `form` gives a name to a piece of text, so it can be used by name below.
+;; ── Rules, as named conditions ──────────────────────────────────────────────
+;; A `form` gives a name to a piece of text, so it can be used by name later.
 ;; It adds nothing new; it only saves writing the same thing many times.
 
 ;; `alone`: A and B are on the same bank, and the farmer is not.
@@ -95,7 +83,7 @@ The *model* says what exists, where it starts, and which *moves* are allowed:
   (not (or (alone wolf goat left)    (alone wolf goat right)
            (alone goat cabbage left) (alone goat cabbage right))))
 
-;; ── 4. Kinds of move ────────────────────────────────────────────────────────
+;; ── Kinds of move ───────────────────────────────────────────────────────────
 ;; A `transition` is a rule for one step: `when` says in which states the step
 ;; is allowed, and `do` says what it changes. You never list the states:
 ;; Writ applies the rule to every state where `when` holds.
@@ -112,8 +100,31 @@ The *model* says what exists, where it starts, and which *moves* are allowed:
   (transition NAME
     (when (and safe (is farmer.at FROM) (is X.at FROM)))
     (do (set farmer.at TO) (set X.at TO))))
+```
 
-;; ── 5. The moves ────────────────────────────────────────────────────────────
+The *model* loads the library, then says where everything starts and which
+*moves* are allowed:
+
+```lisp
+;; river.writ
+;; One puzzle, built from the library: who is there, where they start,
+;; and which moves are allowed.
+(load "river.lib.writ")
+
+;; ── Where it starts ─────────────────────────────────────────────────────────
+;; One arrangement of the things: here, everyone on the left bank.
+(instance everyone-left river
+  (thing farmer (at left))
+  (thing wolf (at left))
+  (thing goat (at left))
+  (thing cabbage (at left)))
+
+;; Not commands, just labels: this model's world is `river`,
+;; and its first arrangement is `everyone-left`.
+(use river)
+(initial everyone-left)
+
+;; ── The moves ───────────────────────────────────────────────────────────────
 ;; Every move the puzzle allows: the farmer goes over or comes back,
 ;; alone or with the wolf, the goat or the cabbage.
 (cross go-alone             left  right)
