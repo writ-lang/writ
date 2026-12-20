@@ -116,10 +116,14 @@ The *model* says what exists, where it starts, and which *moves* are allowed:
 ;; ── 5. The moves ────────────────────────────────────────────────────────────
 ;; Every move the puzzle allows: the farmer goes over or comes back,
 ;; alone or with the wolf, the goat or the cabbage.
-(cross go-alone   left right)         (cross back-alone   right left)
-(take  go-wolf    wolf left right)    (take  back-wolf    wolf right left)
-(take  go-goat    goat left right)    (take  back-goat    goat right left)
-(take  go-cabbage cabbage left right) (take  back-cabbage cabbage right left)
+(cross go-alone             left  right)
+(cross back-alone           right left)
+(take  go-wolf      wolf    left  right)
+(take  back-wolf    wolf    right left)
+(take  go-goat      goat    left  right)
+(take  back-goat    goat    right left)
+(take  go-cabbage   cabbage left  right)
+(take  back-cabbage cabbage right left)
 ```
 
 The questions live in their own file:
