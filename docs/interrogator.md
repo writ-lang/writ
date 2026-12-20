@@ -1,4 +1,4 @@
-# Writ Interrogator — Relational Extension
+# ***Writ*** Interrogator — Relational Extension
 
 A stratified, witness-producing **rules engine** over a model's finite
 universe, and a **solver** for structure-preserving maps. Both are optional
