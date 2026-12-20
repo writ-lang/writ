@@ -52,9 +52,11 @@ Worked examples for each:
 
 ## A taste
 
-A farmer must ferry a wolf, a goat and a cabbage across a river. The boat
-holds the farmer and one passenger. Left alone, the wolf eats the goat and the
-goat eats the cabbage.
+Let's recall a famous
+[puzzle](https://en.wikipedia.org/wiki/Wolf,_goat_and_cabbage_problem) where a
+farmer must ferry a wolf, a goat and a cabbage across a river. The boat holds
+the farmer and one passenger. Left alone, the wolf eats the goat and the goat
+eats the cabbage.
 
 The vocabulary of the river world goes in a *library*, so other puzzles can
 reuse it:
