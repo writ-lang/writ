@@ -95,7 +95,9 @@ The *model* says what exists, where it starts, and which *moves* are allowed:
            (alone goat cabbage left) (alone goat cabbage right))))
 
 ;; ── 4. The moves ────────────────────────────────────────────────────────────
-;; A move (`transition`) is a condition (`when`) and a change (`do`).
+;; A `transition` is a rule for one step: `when` says in which states the step
+;; is allowed, and `do` says what it changes. You never list the states:
+;; Writ applies the rule to every state where `when` holds.
 ;; Two kinds of move, written once as templates:
 ;;   `cross`: when it is safe, the farmer crosses alone;
 ;;   `take`:  when it is safe, he takes one thing with him.
