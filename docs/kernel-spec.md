@@ -1,9 +1,9 @@
 # ***Writ*** — Language Specification
 
-*New to **Writ**? Start with **[the tour](tour.md)** — ten runnable steps, each a
-complete model, ending in a one-page cheat sheet of all twenty-six words.
-This document is the reference: precise, normative, and not meant to be read
-front to back first.*
+*New to **Writ**? Start with **[the tour](tour.md)**: ten runnable steps,
+each a complete model, ending in a one-page cheat sheet of all twenty-six
+words. This document is the reference — precise and normative, not a
+first read.*
 
 ## Contents
 
@@ -48,79 +48,77 @@ front to back first.*
 ## Prologue
 
 **The river.** *A farmer stands on the left bank with a wolf, a goat,
-and a cabbage. The boat holds the farmer and at most one passenger.
-Whenever the farmer is not on a bank, appetite takes over there: the
-wolf eats the goat; the goat eats the cabbage. Can everything reach the
-right bank intact?*
+and a cabbage. The boat holds the farmer and at most one passenger. On
+any bank the farmer has left, appetite takes over: the wolf eats the
+goat; the goat eats the cabbage. Can everything reach the right bank
+intact?*
 
 **The island.** *On Raymond Smullyan's island, every native is a knight
 or a knave: knights always tell the truth, knaves always lie. Three
 natives are interviewed; each says something about themselves. Two say
-"I am a knight" — either kind could say that, and the rules leave both
-readings open. But one native says: **"I am a knave."** A knight cannot
-say it (it would be a lie); a knave cannot say it (it would be the
-truth).*
+"I am a knight" — either kind could say that, so the rules leave both
+readings open. But one says: **"I am a knave."** A knight cannot say it
+(it would be a lie); nor can a knave (it would be the truth).*
 
-Suppose we wanted one tool for both — not solvers with the river or
-the island built in, but a tool where **each puzzle is written down**
-and questions are put to it. Between them, the puzzles dictate the wish
-list:
+Suppose we want one tool for both: not a solver with the river or the
+island built in, but a tool where **each puzzle is written down** and
+questions are put to it. Together, the puzzles dictate a wish list:
 
-1. A way to write **what kinds of pieces there are** and what each one
-   points at — banks and positions; natives, their kinds, their
-   recorded statements. *(both)*
-2. A way to write **one starting arrangement** — and a way to say a
-   slot holds *nothing*, as itself: the eaten goat is *gone*, the
-   uninterviewed native's kind is *not yet known*. Neither is a trick
-   value on an imaginary third bank. *(both)*
+1. A way to write **what kinds of pieces there are** and what each
+   points at: banks and positions; natives, their kinds, their recorded
+   statements. *(both)*
+2. A way to write **one starting arrangement**, and to say a slot holds
+   *nothing*, as itself: the eaten goat is *gone*; the uninterviewed
+   native's kind is *not yet known*. Neither is a trick value on an
+   imaginary third bank. *(both)*
 3. A way to write **the moves** as a condition and a change: "only if
-   the farmer and the goat stand on the same bank, they may cross
+   the farmer and the goat stand on the same bank may they cross
    together"; "a native who said *knight* may be recorded as either
    kind". *(both)*
-4. The tool should **try every sequence of moves there is** — all of
-   them — so that "no solution exists" is a proved fact, not a failure
-   to find one. *(river)*
+4. The tool should **try every sequence of moves** — all of them — so
+   that "no solution exists" is a proved fact, not a failure to find
+   one. *(river)*
 5. Every verdict should **show its route**: the crossing that works, or
-   the exact sequence of moves that ruins everything. *(river)*
-6. Some questions want a **list**, not a yes or no: *which natives
+   the exact moves that ruin everything. *(river)*
+6. Some questions want a **list**, not a yes or no — *which natives
    could be knights? which arrangements are consistent?* — answered
    with the satisfying cases themselves. *(island)*
-7. The **laws should be written as laws** — "a knight's statement is
-   true" — and an arrangement violating a law should be flagged and
-   traced, never silently deleted. *(island)*
-8. The tool should detect **points of no return**: arrangements still
-   reachable, from which winning is gone forever. *(river)*
-9. Where the rules are **silent** — the native who says "I am a
-   knave" — the tool should mark the hole rather than invent an
-   answer. *(island)*
-10. We will want **variants**: a bigger boat, a fourth native, a
+7. **Laws should be written as laws** ("a knight's statement is true"),
+   and an arrangement that violates one should be flagged and traced,
+   never silently deleted. *(island)*
+8. The tool should detect **points of no return**: reachable
+   arrangements from which winning is gone forever. *(river)*
+9. Where the rules are **silent** (the native who says "I am a
+   knave"), the tool should mark the hole, not invent an answer.
+   *(island)*
+10. We will want **variants** — a bigger boat, a fourth native, a
     removed move — and a comparison: what became possible, what was
     lost. *(both)*
-11. We will want to **name compound moves** — "ferry the goat" —
-    without extending the tool itself. *(both)*
-12. The **questions should live apart from the puzzles**, so the same
-    questions can be put to every variant unchanged. *(both)*
+11. We will want to **name compound moves** ("ferry the goat") without
+    extending the tool. *(both)*
+12. **Questions should live apart from puzzles**, so the same questions
+    can be put to every variant unchanged. *(both)*
 
 ---
 
 ***Writ*** is a language for modelling rule-governed worlds and proving facts
-about their consequences. A ***Writ*** model consists of:
+about their consequences. A ***Writ*** model has three parts:
 
-- a **schema** — the kinds of things that exist, the typed arrows
-  between them, and the laws that certain arrow-chains must agree;
-- an **instance** — one concrete filling of the schema, with some slots
-  allowed to be empty;
-- **transitions** — moves, each stating where it exists and what it
+- a **schema**: the kinds of things that exist, the typed arrows between
+  them, and laws requiring certain arrow-chains to agree;
+- an **instance**: one concrete filling of the schema, where some slots
+  may be empty;
+- **transitions**: moves, each stating where it applies and what it
   changes.
 
 The meaning of a model is the complete space of situations its moves can
-generate. That space is finite and fully defined by this specification
+generate. That space is finite, and this specification defines it fully
 (§12), independent of any implementation.
 
 *In mathematical terms: a finitely presented category; a finite instance
 in Par(FinSet) — finite sets and partial functions; and a formula syntax
 presenting partial maps. Mathematical names appear in parentheses after
-the plain statement they name; they are never required to read on.*
+the plain statement they name; you never need them to read on.*
 
 ---
 
@@ -130,84 +128,82 @@ the plain statement they name; they are never required to read on.*
 
 The Prologue asked for twelve things; the language commits to seven
 ideas. A wish states a demand in the puzzles' terms; an idea states the
-commitment that answers it — so the texts differ on purpose, and the
-counts do too: an idea often grants several wishes, and some wishes
-need two ideas at once. That the seven are independent — none
-derivable from the rest — is Appendix E.
+commitment that answers it. So the wording differs on purpose, and so do
+the counts: one idea often grants several wishes, and some wishes need
+two ideas. Appendix E shows the seven are independent — none follows
+from the rest.
 
 1. **The absent is representable.** *(grants wishes 2, 9)*
    An office may be vacant; a rule may be silent. Both are first-class:
-   a slot may be *empty* (§8.3), and a move may end the model
-   (§10.4) — no placeholder members, no artificial "end" states.
-   Whatever holds of absence can be stated and checked.
+   a slot may be *empty* (§8.3), and a move may end the model (§10.4).
+   No placeholder members, no artificial "end" states. Whatever holds of
+   absence can be stated and checked.
 2. **Law is an observable, not a filter.** *(grants wish 7)*
    Declaring a law (§8.6) does not make it true. Situations that
-   violate it remain in the model's meaning and are reported (§15).
-   Illegality is thereby *data*: which move can break which law, in
-   which situations, reached by which route.
+   violate it stay in the model's meaning and are reported (§15).
+   Illegality becomes *data*: which move can break which law, in which
+   situations, by which route.
 3. **A small text denotes a large, fully known object.** *(grants wishes 1, 3, 4, 5, 8)*
-   The model is a finite presentation — a page of rules; its meaning is
-   every situation those rules can produce (§12). Because every list in
-   the language is finite (§1 of Part II onward: no numbers, no
-   recursion, no unbounded chains), that meaning is finite, and any
-   question about it can be answered by exhaustion, with a concrete
-   route as evidence.
+   The model is a page of rules (a finite presentation); its meaning is
+   every situation those rules can produce (§12). Every list in the
+   language is finite (§1 of Part II onward: no numbers, no recursion,
+   no unbounded chains), so that meaning is finite, and any question
+   about it can be answered by exhaustion, with a concrete route as
+   evidence.
 4. **Definition and interrogation are separate documents.** *(grants wishes 5, 6, 8, 12)*
    A model contains no questions. Questions — "can this ever happen",
    "can this always still happen", "does this law hold" — live in
-   separate files (§16) and cannot change what the model is. One
-   question suite can be asked of many models; one model can face many
-   suites.
+   separate files (§16) and cannot change the model. One question suite
+   can be asked of many models; one model can face many suites.
 5. **Two kinds of time, two systems.** *(grants wish 10)*
-   Time *inside* the world is a chain of moves — derived from the
-   model, never written (§12). Time *of authorship* — amendments,
-   versions, history — belongs to version control (§9.3), and the two
-   never mix. Comparing versions means comparing what holds of
-   world-time before and after an authorship-time change (§17).
+   Time *inside* the world is a chain of moves, derived from the model,
+   never written (§12). Time *of authorship* — amendments, versions,
+   history — belongs to version control (§9.3). The two never mix.
+   Comparing versions means comparing what holds of world-time before
+   and after an authorship-time change (§17).
 6. **Rules, not actors.** *(grants wish 3)*
    The language has no notion of who performs a move. Where agency
-   affects what can happen, it is world-state — an arrow, tested in a
-   guard. Where it does not, it is a name or a comment. This is why one
+   affects what can happen, it is world-state: an arrow, tested in a
+   guard. Where it does not, it is a name or a comment. That is why one
    form — a condition and a change — covers everything that happens:
    the farmer's ferrying and the wolf's appetite are the same kind of
    move.
 7. **Vocabulary grows; meaning does not.** *(grants wish 11)*
-   The extension mechanism (§11) can only rename and paste — it cannot
-   compute. Entire domain vocabularies are libraries built from it,
-   while the semantic core stays at twenty-six words (Appendix B),
-   and every error still points at a line the author wrote. It shrinks:
-   `=` was a kernel word until a law could hold a guard (§8.6), and is a
-   library form now.
+   The extension mechanism (§11) can only rename and paste; it cannot
+   compute. Whole domain vocabularies are libraries built with it,
+   while the semantic core stays at twenty-six words (Appendix B) and
+   every error still points at a line the author wrote. The core even
+   shrinks: `=` was a kernel word until a law could hold a guard (§8.6),
+   and is now a library form.
 
 ## 2. Language design
 
 The seven ideas say what ***Writ*** commits to; this section says why the
-language has the shape it does. Everything follows from one demand: **a
-model must denote a finite object the tool can hold entire** — one that
-can be built, walked, exported and diffed.
+language has its shape. Everything follows from one demand: **a model
+must denote a finite object the tool can hold entire** — one it can
+build, walk, export and diff.
 
-**No numbers, no loops, no recursion.** That sounds like a language able
-to model almost nothing.
+**No numbers, no loops, no recursion.** That sounds like a language that
+can model almost nothing.
 
 **Writ is not Turing-complete, and that is on purpose.**
 
-In a language that can express any computation, most questions about what
-a program does have no general answer. "Can it ever reach this state?" is
-the plain example: no tool can settle that for every program. A tool
-working on such a language therefore has two ways out. It can ask the
-author to supply the proof. Or it can explore for a while and report what
-it found — and when it finds nothing, that is not the same as there being
-nothing.
+In a language that can express any computation, most questions about
+what a program does have no general answer. "Can it ever reach this
+state?" is the plain example: no tool can settle it for every program.
+A tool for such a language has two ways out. It can ask the author for
+the proof. Or it can explore for a while and report what it found — and
+finding nothing is not the same as there being nothing.
 
-***Writ*** gives up that expressive power. What it gets back is answers. A model
+***Writ*** gives up that expressive power and gets answers back. A model
 denotes one finite object, the tool builds all of it, and a question is
 settled by looking at every situation once.
 
-Take the river. Two questions. The tool answers both by building every
-arrangement the rules allow, then looking at all of them:
+Take the river and two questions. The tool answers both by building
+every arrangement the rules allow, then checking all of them:
 
 - **Can everything reach the far bank intact?**
-  Yes — and the answer arrives with a crossing to follow.
+  Yes — and the answer comes with a crossing to follow.
 
 - **From every arrangement, can the crossing still succeed?**
   No. One careless first move is enough:
@@ -216,39 +212,39 @@ arrangement the rules allow, then looking at all of them:
 
       left:  wolf  goat  cabbage          right:  farmer
 
-  The wolf has been left alone with the goat, and nothing after that
-  gets everything across.
+  The wolf is left alone with the goat, and nothing afterwards gets
+  everything across.
 
-Both answers are about every arrangement there is, because the tool built
-them all. That makes *there is no crossing* a finding you can act on,
-exactly like *here is one*.
+Both answers cover every arrangement, because the tool built them all.
+So *there is no crossing* is a finding you can act on, just like *here
+is one*.
 
-Building all of it is only possible when there is a finite amount to
-build. That is what the missing numbers and loops are for: nothing you
-can write in this language describes unboundedly many situations, so the
-tool can always finish.
+Building everything works only when there is a finite amount to build.
+That is what the missing numbers and loops are for: nothing you can
+write describes unboundedly many situations, so the tool always
+finishes.
 
-The burden that takes off the tool lands on you. The language will not
-stretch to fit a domain, having no arithmetic to offer, so the domain has
-to arrive already cut down — finitely many things, each with a name, and
-the questions asked about those names.
+The burden lifted from the tool lands on you. The language has no
+arithmetic and will not stretch to fit a domain, so the domain must
+arrive already cut down: finitely many things, each named, and the
+questions asked about those names.
 
-So the first question is about your domain, not about the language:
+So the first question is about your domain, not the language:
 
 > Can my domain be cut down to finitely many named distinctions?
 
 Answering it is the work.
 
-At first almost every domain looks like it needs arithmetic: payments
-have amounts, a timetable has hours, a shelf has a height. But numbers
-tend to arrive in a model in only two ways — as *how many of something
-there are*, and as *how one thing compares with another* — and each of
-the two has a substitution that gets rid of it.
+At first almost every domain seems to need arithmetic: payments have
+amounts, a timetable has hours, a shelf has a height. But numbers tend
+to enter a model in only two ways — as *how many of something there
+are*, and as *how one thing compares with another* — and each has a
+substitution that removes it.
 
 **Counting becomes naming. Calculating becomes writing down.**
 
-Those two do most of the work of fitting a domain into this language.
-Take a payment waiting on sign-off:
+These two do most of the work of fitting a domain into the language.
+Take a payment awaiting sign-off:
 
 - **Counting becomes naming.**
   "A payment needs two signatures" is not the number two. It is two
@@ -257,141 +253,137 @@ Take a payment waiting on sign-off:
       payment 4471    first-sign  → nobody
                       second-sign → nobody
 
-  *Fully signed* is then both slots answering: a question about things,
-  with nothing to add up. Nothing in the model holds the number two — the
-  two named slots do all the work it would have done.
+  *Fully signed* then means both slots answer: a question about things,
+  with nothing to add up. No number two appears in the model; the two
+  named slots do its work.
 
 - **Calculating becomes writing down.**
-  "Is this over the limit?" is arithmetic. What the rules turn on is only
-  which side of the limit the payment falls on, so that is what the model
+  "Is this over the limit?" is arithmetic. The rules care only which
+  side of the limit the payment falls on, so that is what the model
   carries:
 
       payment 4471    band → large            not:   amount → 12,400
 
   Any calculation with finitely many answers can be settled once, in
-  advance, and written into the model — so that a rule looks the answer
-  up instead of working it out.
+  advance, and written into the model, so a rule looks the answer up
+  instead of working it out.
 
-Some domains go through neither substitution. A quantity that genuinely
-has to be added up, a probability, a duration measured rather than named,
-a population of no fixed size — for these there is no honest set of
-names, and the domain does not fit (§2.4).
+Some domains survive neither substitution: a quantity that must
+genuinely be added up, a probability, a duration measured rather than
+named, a population of no fixed size. For these there is no honest set
+of names, and the domain does not fit (§2.4).
 
-Cutting your domain down is your half of the arrangement. The language's
-half begins with what you are left holding once the cutting is done.
+Cutting the domain down is your half of the deal. The language's half
+starts with what you hold once the cutting is done.
 
-Look at the payment. There is the payment itself, the people who might
-sign it, the departments they belong to; the two named slots; a band
-where an amount used to be. Four decisions follow from that pile, and
-each has a section of its own below:
+Look at the payment: the payment itself, the people who might sign it,
+their departments; the two named slots; a band where an amount used to
+be. Four decisions follow from that pile, each with its own section
+below:
 
 - **The things in the pile point at each other, so the language is boxes
-  and arrows.** A payment points at whoever signed it, a person points at
-  a department. Kinds of things, and named connections between them, is
-  exactly what an *olog* is — a notation that already exists for this —
-  so ***Writ*** starts there rather than inventing one, and then lets the
+  and arrows.** A payment points at whoever signed it; a person points
+  at a department. Kinds of things plus named connections between them
+  is exactly an *olog*, a notation that already exists for this.
+  ***Writ*** starts there rather than inventing one, then lets the
   arrangement change (§2.1, §2.2).
 - **Some of the pointing is missing, and that is part of the domain.**
-  An unsigned payment has a signer slot with nothing in it. That is not a
-  defect in the model; it is what most payments look like on the day they
-  arrive. So an arrow is allowed to answer nothing (§2.3).
-- **The pile has to stay finite, whatever you write.** That is the
-  restriction already argued for: no numbers, no loops, no recursion
-  (§2.4).
+  An unsigned payment has an empty signer slot. That is not a defect in
+  the model; it is how most payments look on the day they arrive. So an
+  arrow may answer nothing (§2.3).
+- **The pile must stay finite, whatever you write.** That is the
+  restriction argued above: no numbers, no loops, no recursion (§2.4).
 - **You will want your own words for the pile** — *payment*, *sign-off*,
-  *band* — without those words changing what a model means. So everything
-  is written in one shape, a parenthesised list with a word at its head,
-  and new vocabulary is new words in that shape rather than new grammar
+  *band* — without them changing what a model means. So everything is
+  written in one shape, a parenthesised list with a word at its head,
+  and new vocabulary is new words in that shape, not new grammar
   (§2.5).
 
-Two of the four lean on each other. Refusing to compute is what keeps a
-model's meaning finite. Partial arrows are what keep it honest at that
-size: the alternative is to invent a value meaning "nothing" and hand it
-to every arrow, which spoils the types and enlarges the object at the
-same time.
+Two of the four depend on each other. Refusing to compute keeps a
+model's meaning finite. Partial arrows keep it honest at that size: the
+alternative — inventing a "nothing" value and handing it to every
+arrow — spoils the types and enlarges the object at once.
 
 ### 2.1 The starting point: an olog
 
-An **olog** ("ontology log") is a way of writing a domain down as boxes
-and arrows, taken from category theory. A box is a kind of thing. An
-arrow is one named way that a kind of thing points at another. The river
-begins like this:
+An **olog** ("ontology log") writes a domain down as boxes and arrows,
+borrowed from category theory. A box is a kind of thing. An arrow is
+one named way a kind of thing points at another. The river begins like
+this:
 
     a wolf  ──at──▶  a bank
     a goat  ──at──▶  a bank
 
-That is the whole notation. Four things follow from it, and they are why
-***Writ*** starts here rather than anywhere else.
+That is the whole notation. Four things follow from it, and they are
+why ***Writ*** starts here.
 
-**You cannot avoid saying what exists.** There is no way to write that
-arrow without first admitting there is such a thing as a bank. Most
-modelling failures are failures to say what kinds of things there are,
-and this notation will not let you past that step.
+**You cannot avoid saying what exists.** You cannot write that arrow
+without first admitting that banks exist. Most modelling failures are
+failures to say what kinds of things there are; this notation will not
+let you skip that step.
 
-**Arrows join up, so a relationship becomes a path you can follow.** If a
-payment points at the person who signed it, and a person points at the
-department they work in, then
+**Arrows join up, so a relationship becomes a path you can follow.** If
+a payment points at the person who signed it, and a person points at
+their department, then
 
     payment 4471  ──first-sign──▶  a person  ──department──▶  a department
 
 is a path across the map, written `4471.first-sign.department`. Reading
-it is following arrows one at a time. Nothing is worked out.
+it means following arrows one at a time. Nothing is computed.
 
-**A rule is two paths that have to end in the same place.** "The
+**A rule is two paths that must end in the same place.** "The
 investigating agency and the prosecuting agency must be the same" is not
-a remark in the margin: it is two routes out of one box, required to
-agree. That is what an olog offers in place of prose, and ***Writ*** keeps it
-(§8.6).
+a note in the margin: it is two routes out of one box, required to
+agree. That is what an olog offers instead of prose, and ***Writ*** keeps
+it (§8.6).
 
 **The shape and one filling of it are separate documents.** The kinds of
 things and their arrows are one text; which wolf, which bank, and where
-everything stands is another. So "is this arrangement a legal filling of
-this shape" is a question with an answer, and one shape can be
-translated into another — including into an older version of itself —
-with the translation itself checkable (§16.4).
+everything stands is another. So "is this arrangement a legal filling
+of this shape?" has an answer, and one shape can be translated into
+another — even an older version of itself — with the translation
+itself checkable (§16.4).
 
-***Writ*** keeps all four whole. What it does not get from an olog is
-everything the Prologue's puzzles ask for beyond the map, because an olog
-is a **photograph**:
+***Writ*** keeps all four intact. What an olog cannot give is everything
+the Prologue's puzzles ask for beyond the map, because an olog is a
+**photograph**:
 
 - **No time.** The farmer can row, but a photograph does not change:
   there is no way to say the goat is on the left bank now and the right
   bank next. *(**Writ** adds transitions, §10.)*
-- **No possibility.** "Can everything reach the far bank?" cannot be put
-  to a photograph at all. It is a question about what might follow, and
-  nothing follows a photograph. *(The generated space, §12; the
-  questions, §16.)*
+- **No possibility.** "Can everything reach the far bank?" cannot be
+  asked of a photograph. It is about what might follow, and nothing
+  follows a photograph. *(The generated space, §12; the questions,
+  §16.)*
 - **No absence.** Every arrow must answer, so there is nowhere to put an
-  eaten goat, and no way to record that a native has not been
-  interviewed yet. *(Empty slots and `gap`, §8.3, §10.4.)*
-- **No violation.** An arrangement that breaks a rule is simply not a
-  filling of the map, so the broken case cannot be examined — and the
-  island's whole subject is the case that breaks. *(Law as an
-  observable, §15.)*
-- **No evidence.** A rule that fails leaves nothing behind: no crossing
-  to print, no route to the blunder. *(Witnesses, §15–16.)*
+  eaten goat and no way to record that a native has not yet been
+  interviewed. *(Empty slots and `gap`, §8.3, §10.4.)*
+- **No violation.** An arrangement that breaks a rule is not a filling
+  of the map at all, so the broken case cannot be examined — and the
+  broken case is the island's whole subject. *(Law as an observable,
+  §15.)*
+- **No evidence.** A failing rule leaves nothing behind: no crossing to
+  print, no route to the blunder. *(Witnesses, §15–16.)*
 
-***Writ*** is the olog kept whole, plus exactly these five changes and nothing
-else. Appendix F maps them back to the Prologue's twelve wishes one by
-one.
+***Writ*** is the olog kept whole, plus exactly these five changes.
+Appendix F maps them back to the Prologue's twelve wishes one by one.
 
 **Four of the five are additions.** Time, possibility, violation and
-evidence are all structure an olog does not carry, and ***Writ*** brings them.
+evidence are structure an olog lacks; ***Writ*** adds them.
 
-**The third is not an addition. It is a subtraction.** An olog's arrows
-must answer, for every thing: ask any wolf where it is and there has to
-be a bank at the end of the arrow. ***Writ*** drops that requirement, and an
-arrow is allowed to answer nothing at all.
+**The third is a subtraction.** An olog's arrows must answer for every
+thing: ask any wolf where it is, and there must be a bank at the end of
+the arrow. ***Writ*** drops that requirement; an arrow may answer
+nothing.
 
-That sounds like a small liberty. It is the one that mattered most: in
-the domains this language is for, having no answer is ordinary rather
-than exceptional — the goat is eaten, the office is unfilled, the statute
-says nothing about the case in front of you. An olog with that
-requirement removed is a **partial** olog, and that is what a ***Writ*** schema
-is (§2.3).
+That sounds like a small liberty, but it matters most. In the domains
+this language is for, having no answer is ordinary, not exceptional:
+the goat is eaten, the office is unfilled, the statute says nothing
+about the case at hand. An olog without that requirement is a
+**partial** olog, and that is what a ***Writ*** schema is (§2.3).
 
-*The name is from §1's third idea rather than from any of this: a model
-is a small text, and its meaning is that text — **Writ** large.*
+*The name comes from §1's third idea, not from any of this: a model is
+a small text, and its meaning is that text — **Writ** large.*
 
 ### 2.2 The meaning is generated, not written
 
@@ -405,62 +397,62 @@ follow from the three documents:
 | `transition` | not an edge but a *rule* for edges — one from every situation its guard admits, so a single datum may mean thousands of edges, or none (§12.2) |
 
 The meaning is the initial situation closed under those edges (§12.3).
-Appendix C's river: the schema admits 2 × 3 × 3 × 3 = 54 arrangements
-(the farmer on a bank; each cargo on a bank *or nowhere*), the twelve
-transitions generate 76 edges over the 36 reachable ones, and no line of
-the file mentions 54, 76 or 36.
+In Appendix C's river, the schema admits 2 × 3 × 3 × 3 = 54
+arrangements (the farmer on a bank; each cargo on a bank *or nowhere*);
+the twelve transitions generate 76 edges over the 36 reachable ones;
+and no line of the file mentions 54, 76 or 36.
 
 So "a model is a state machine" and "a model is a page of declarations"
-are one statement: questions are answered against the object, never
+say the same thing: questions are answered against the object, never
 against the page — idea 3 of §1, read operationally. The object is also
-*fully* known rather than sampled — no depth bound to raise, no seed to
-vary, no coverage figure.
+*fully* known, not sampled: no depth bound to raise, no seed to vary,
+no coverage figure.
 
 ### 2.3 The arrows are partial
 
-An olog's arrows are total: every arrow answers, for every thing. A ***Writ***
-arrow may be declared `vacatable`, and then answer nothing (§8.3). That
-relaxation is the first of the seven ideas (§1), and the one the rest of
-this section prices.
+An olog's arrows are total: every arrow answers, for every thing. A
+***Writ*** arrow may be declared `vacatable`, and then answer nothing
+(§8.3). That relaxation is the first of the seven ideas (§1); the rest
+of this section weighs its price.
 
-The alternative is to **totalise** — add a member meaning *none*: a
-`nobody` person, a third bank for the eaten goat. The river prices it.
-An eaten cargo is `at` nothing; give `bank` a third member `eaten`
-instead, and:
+The alternative is to **totalise**: add a member meaning *none* — a
+`nobody` person, a third bank for the eaten goat. The river shows the
+cost. An eaten cargo is `at` nothing; give `bank` a third member
+`eaten` instead, and:
 
 - **the type stops meaning what it says.** `bank` no longer means a
   bank, because the *farmer*'s `at` points at the same type — so
-  `farmer.at = eaten` becomes a representable arrangement, and only a
-  guard written by hand keeps it out;
-- **the object being enumerated grows.** 2 × 3 × 3 × 3 = 54 becomes
-  3⁴ = 81, and the 27 new arrangements carry no information: the object
-  of §2.2 inflated by the device meant to simplify it;
+  `farmer.at = eaten` becomes representable, and only a hand-written
+  guard keeps it out;
+- **the enumerated object grows.** 2 × 3 × 3 × 3 = 54 becomes 3⁴ = 81,
+  and the 27 new arrangements carry no information: the object of §2.2,
+  inflated by the device meant to simplify it;
 - **the placeholder answers questions it has no business answering.**
-  `nobody.employer` returns a bureau. This is the general form: a
-  placeholder leaks into every type a chain can reach, and a box that
-  says *a person* while meaning *a person or nothing* has stopped saying
-  what it contains (§8.3, design note).
+  `nobody.employer` returns a bureau. In general, a placeholder leaks
+  into every type a chain can reach, and a box that says *a person* but
+  means *a person or nothing* no longer says what it contains (§8.3,
+  design note).
 
 Partiality buys three statements a total map cannot make:
 
 1. **Absence becomes askable, not merely encodable.** A chain through an
-   empty slot has no answer from that step on (§8.5), so with the bench
-   unstaffed `(is docket.judge.employer watchdog)` and
+   empty slot has no answer from that step on (§8.5). So with the bench
+   unstaffed, `(is docket.judge.employer watchdog)` and
    `(is docket.judge.employer prosecutions)` are *both* false — the
    signature of an empty slot, not a contradiction — while
-   `(defined docket.judge.employer)` separates the two cases. "The bench
-   must always be staffable" is then a property the tool decides:
+   `(defined docket.judge.employer)` tells the two cases apart. "The
+   bench must always be staffable" is then a property the tool decides:
    `(live (defined docket.judge))`.
 2. **A move is undefined, not merely unused.** A guard *is* a move's
    domain of definition: a transition denotes a **partial** endo-map of
    the situation space (§12.2, Appendix I.2). Availability is structure,
-   not a side condition — which is why the move list can be exported and
-   mapped as data (§17) without the guards being left behind.
+   not a side condition, which is why the move list can be exported and
+   mapped as data (§17) with its guards intact.
 3. **The rules themselves may run out.** `gap` (§10.4) ends the model
    instead of inventing a successor, so the native who says "I am a
-   knave" is reported as a hole with the shortest route into it.
-   Partiality of the *arrows* fits a world with vacancies; partiality of
-   the *dynamics* fits a rulebook with silences.
+   knave" is reported as a hole, with the shortest route into it.
+   Partial *arrows* fit a world with vacancies; partial *dynamics* fit
+   a rulebook with silences.
 
 *In mathematical terms: instances live in Par(FinSet) — finite sets and
 partial functions — rather than in FinSet, and the dynamics functor
@@ -472,50 +464,49 @@ apply, a statute says nothing. A total map misreports all three.
 
 ### 2.4 The language stops short of computation
 
-***Writ*** is not Turing-complete, and not by oversight. There are no numbers
-and no arithmetic; no recursion and no iteration; no unbounded chains —
-a chain is a literal finite word (§8.5); `some` ranges over a roster;
-and forms expand once, against earlier forms only (§11.1). Every list in
-the language is finite, so the situation space is bounded by a product
-of finite domains (§12.4). **Termination is not a property a model can
-lose. It is a property of the grammar** — there is no such thing as a
-***Writ*** model that fails to have a meaning.
+***Writ*** is not Turing-complete, by design. There are no numbers and no
+arithmetic; no recursion and no iteration; no unbounded chains — a
+chain is a literal finite word (§8.5); `some` ranges over a roster; and
+forms expand once, against earlier forms only (§11.1). Every list in the
+language is finite, so the situation space is bounded by a product of
+finite domains (§12.4). **Termination is not a property a model can
+lose. It is a property of the grammar**: every ***Writ*** model has a
+meaning.
 
-**What that buys is the negative answer.** By Rice's theorem every
+**What that buys is the negative answer.** By Rice's theorem, every
 non-trivial semantic question about a Turing-complete language is
-undecidable, which leaves a tool two options: ask the author to supply
-the proof (a proof assistant), or search and report what it found (a
-bounded checker, which cannot distinguish *no counterexample exists*
-from *none found within the bound*). "One lawful move can destroy
-accountability forever" is worth nothing from a tool that might merely
-have looked less far. Because the object of §2.2 is finite and fully
+undecidable. That leaves a tool two options: ask the author for the
+proof (a proof assistant), or search and report what it found (a
+bounded checker, which cannot tell *no counterexample exists* from
+*none found within the bound*). "One lawful move can destroy
+accountability forever" is worthless from a tool that might just have
+looked less far. Because the object of §2.2 is finite and fully
 generated, `never` is a census, `possible` prints its route, and "no
-solution exists" is a proved fact rather than a failure to find one
-(wish 4).
+solution exists" is a proved fact, not a failure to find one (wish 4).
 
 Three further returns, none available over an unbounded space:
 
-- **Cost is legible, and inverted.** What an answer costs is set by how
-  many answers there are, not by how much vocabulary was on offer: a
+- **Cost is legible, and inverted.** An answer's cost depends on how
+  many answers there are, not on how much vocabulary is on offer: a
   guard that rejects candidates makes the search *smaller*. A model is
-  too big precisely when its answer set was too big to have wanted.
+  too big exactly when its answer set was too big to want.
 - **The meaning is an artifact.** A finite object can be emitted as data
   (`writ control`, `writ schema`), diffed against another version
-  (`writ compare`, §17), and re-derived by a second engine — one
+  (`writ compare`, §17), and re-derived by a second engine: one
   question, two implementations, so a disagreement is a bug in one of
-  them rather than a number to adjust.
-- **Every verdict has evidence of one kind.** A route is the universal
-  currency: a holding `possible` shows its solution, a failing `live`
-  shows the move that ruined it, a violated law shows the situation and
-  the way in (§15).
+  them, not a number to adjust.
+- **Every verdict carries the same kind of evidence.** A route is the
+  universal currency: a holding `possible` shows its solution, a failing
+  `live` shows the move that ruined it, a violated law shows the
+  situation and the way in (§15).
 
 **What it costs:** no arithmetic, no unbounded structures, no
 quantification over infinitely many cases, no "for every *n*". A domain
 with genuine numeric content must be abstracted to the finitely many
-distinctions its questions turn on; where no such abstraction is honest,
+distinctions its questions turn on; where no honest abstraction exists,
 ***Writ*** is the wrong tool (Appendix G). The bet is that rule-governed
 worlds — statutes, architectures, protocols, procedures — are made of
-distinctions rather than of computation.
+distinctions, not computation.
 
 *(This is idea 3 of §1. Appendix E names the language you get by
 dropping it: unbounded domains with bounded checking or sampling, and
@@ -523,81 +514,80 @@ dropping it: unbounded domains with bounded checking or sampling, and
 
 ### 2.5 The notation is s-expressions
 
-Everything in ***Writ*** is one shape: a parenthesised list whose head is a
+Everything in ***Writ*** has one shape: a parenthesised list headed by a
 word. There is no expression sub-language, no operator table, no
-precedence, no order of evaluation; the collected grammar is Appendix A,
-and it is a page. There is no exception and no infix token: a form's
-pattern and its template sit side by side (§11.1), told apart by position
-like every other datum's parts. `=>` was that exception until the template
-became positional, and survives only in the map files of §16.4 — a tool
-file format, not the language.
+precedence, no order of evaluation; the collected grammar is
+Appendix A, and it fits on a page. There is no exception and no infix token: a
+form's pattern and its template sit side by side (§11.1), told apart by
+position like the parts of every other datum. `=>` was that exception
+until the template became positional; it survives only in the map files
+of §16.4 — a tool file format, not the language.
 
-**The object being written down is a finitely presented category —
-generators and relations** (Appendix I.1): labelled nodes, each with a
-head naming its kind and a body naming its parts, plus containment where
-one thing belongs to another. That is what a datum is. `(arrow
-independence (to indep-status))` inside `(type bureau …)` does not
-*encode* ownership; the nesting **is** the ownership — so there is
+**What is written down is a finitely presented category — generators
+and relations** (Appendix I.1): labelled nodes, each with a head naming
+its kind and a body naming its parts, plus containment where one thing
+belongs to another. That is what a datum is.
+`(arrow independence (to indep-status))` inside `(type bureau …)` does
+not *encode* ownership; the nesting **is** the ownership. There is
 nothing to translate, and nowhere to drift.
 
-Which is why:
+Hence:
 
-- **The kernel can stay at twenty-six words.** A new vocabulary is new
-  *heads*, not new grammar — so an entire domain language (ordering,
+- **The kernel can stay at twenty-six words.** New vocabulary means new
+  *heads*, not new grammar. A whole domain language (ordering,
   quantifier duals, constitutional verbs) is a library of forms (§11),
   and Part II does not change to admit it. With a bespoke grammar per
   construct, "vocabulary grows; meaning does not" (idea 7) would be an
   aspiration; on a uniform tree surface it is mechanical.
 - **The extension mechanism can be weaker than a macro system, and is
   therefore safe.** `form` renames and pastes; it cannot compute
-  (§11.1). A rewrite that weak is only *definable* over a uniform tree
-  surface, and its weakness is what keeps every error pointing at a line
-  the author wrote, with the expansion shown. ***Writ*** takes Lisp's surface
-  and refuses Lisp's power — Appendix E names computing macros as the
+  (§11.1). A rewrite that weak is *definable* only over a uniform tree
+  surface, and its weakness keeps every error pointing at a line the
+  author wrote, with the expansion shown. ***Writ*** takes Lisp's surface
+  and refuses Lisp's power; Appendix E names computing macros as the
   neighbour this declines.
 - **A model can be data for another model.** `writ control` emits the
   move list as an instance of the standard library's `quiver` schema;
   `writ schema` emits a model's map as an instance of the `olog` schema
-  (§17). These are not serialisers to be kept in step with the language:
-  they are the language describing itself, because presentation and data
-  already share one syntax.
+  (§17). These are not serialisers to keep in step with the language:
+  they are the language describing itself, because presentation and
+  data already share one syntax.
 - **Authorship time stays outside the language.** A line-oriented,
-  parenthesis-delimited file diffs meaningfully, which is what lets
-  `writ compare --git` be a thin tool over an ordinary revision pair
-  (idea 5, §17) instead of a history feature built into the notation.
+  parenthesis-delimited file diffs meaningfully, so `writ compare --git`
+  can be a thin tool over an ordinary revision pair (idea 5, §17)
+  rather than a history feature built into the notation.
 
-**How do we know the fit is good?** Checkably, rather than by taste:
+**How do we know the fit is good?** By checks, not taste:
 
 - *A primitive left the kernel and the grammar did not notice.* `=` was
   a kernel word until §8.6 let a law hold a guard; it became a
   standard-library form, and not a line of Appendix A changed.
 - *There is no shadow syntax.* No construct needed an operator, a
-  precedence rule, or a second parser — including guards, which are
-  exactly where a separate expression grammar appears in most
-  specification languages.
+  precedence rule or a second parser — not even guards, where most
+  specification languages grow a separate expression grammar.
 - *It states its own structure.* The `olog` and `quiver` exports above
-  are ordinary instances read by the ordinary grammar; a notation unable
-  to describe its own shape would need a second format.
-- *One text, two readings, agreeing.* Every scenario in the worked-models
-  suite states its properties twice — once as claims read in branching
-  time, once relationally as rules — and a cross-check runs both
-  instruments over all of them.
+  are ordinary instances read by the ordinary grammar; a notation that
+  could not describe its own shape would need a second format.
+- *One text, two readings, agreeing.* Every scenario in the
+  worked-models suite states its properties twice — as claims read in
+  branching time, and relationally as rules — and a cross-check runs
+  both instruments over all of them.
 
 The cost is familiarity: a reader new to parenthesised notation sees the
-parentheses before the sentences. Against that, there is nothing else to
-learn — no precedence, no grammar beyond Appendix A — and the form layer
-lets a domain read in its own words: `(ferry goat left right)` is one
-sentence, and expands to a transition without author or reader meeting
-the machinery.
+parentheses before the sentences. In return there is nothing else to
+learn — no precedence, no grammar beyond Appendix A — and the form
+layer lets a domain read in its own words: `(ferry goat left right)` is
+one sentence, and it expands to a transition without author or reader
+meeting the machinery.
 
 ## 3. Three scenarios
 
 **Institutional architecture.** *A state builds independent oversight —
 anti-corruption agencies, prosecutorial pipelines — while its
-legislature retains powers over those bodies: appointment, dismissal,
-capture, restoration. The law also declares structural requirements:
-the investigating and prosecuting agencies must stand on equal footing;
-an assigned judge must be seconded from the proper body. Questions and
+legislature keeps powers over those bodies: appointment, dismissal,
+capture, restoration. The law also sets structural requirements: the
+investigating and prosecuting agencies must stand on equal footing; an
+assigned judge must be seconded from the proper body. Questions and
 their mechanisms:*
 
 | Question                                                                  | Mechanism                                                                                        |
@@ -685,8 +675,8 @@ agencies, one case, one (possibly vacant) judge.
   (do (set docket.judge alice)))
 ```
 
-The schema, drawn — boxes are types, arrows are how things point at each
-other.
+The schema, drawn: boxes are types; arrows show how things point at
+each other.
 
 ![Schema as an Olog: boxes are types, arrows are how things point at each other](diagrams/schema-olog.svg)
 
@@ -694,14 +684,13 @@ other.
 - `(f)` — set once, never changes (`fixed`);
 - all other arrows — state.
 
-The equation, drawn — two routes from `case` to `indep-status` that must
+The equation, drawn: two routes from `case` to `indep-status` that must
 give the same answer (`bureau` appears twice, once per route):
 
 ![The same-agency equation as a commuting square](diagrams/same-agency-square.svg)
 
-*(When two routes of a diagram must give the same answer, mathematicians
-say the diagram commutes; an equation is a demand that a diagram
-commute.)*
+*(A diagram whose routes must give the same answer is said to
+commute; an equation demands that a diagram commute.)*
 
 ---
 
@@ -1896,23 +1885,23 @@ fails  no-blunders
                                 ;   frozen now, appetite is the only move left
 ```
 
-*Design note.* Appetite is **forced**, not optional: the `safe` guard lets the
-farmer act only from an arrangement where no predator is stranded with its prey,
-so a careless crossing freezes him and the eat fires. This is what makes
-`solvable`'s witness a real, safe crossing — bringing the goat *back* on move 4 —
-rather than a shorter route that reaches the far bank only by never *choosing* to
-let anything be eaten; and it is why `no-blunders` fails one move in, the instant
-prey is stranded. Modelling nature as an ordinary move that the search may
-decline is the trap the guard closes.
+*Design note.* Appetite is **forced**, not optional. The `safe` guard lets
+the farmer act only from an arrangement where no predator is stranded with
+its prey, so a careless crossing freezes him and the eat fires. That makes
+`solvable`'s witness a real, safe crossing — bringing the goat *back* on
+move 4 — rather than a shorter route that reaches the far bank only by
+never *choosing* to let anything be eaten. It is also why `no-blunders`
+fails one move in, the instant prey is stranded. The guard closes a trap:
+modelling nature as an ordinary move the search may decline.
 
-*Variants are commits (Wish 10): add a two-passenger `ferry2` form;
+*Variants are commits (Wish 10): add a two-passenger `ferry2` form, and
 `writ compare --git HEAD~1 HEAD river.writ` reports whether `no-blunders`
 was gained.*
 
 # Appendix D — The island
 
-*The Prologue's knights and knaves. The kind of a native is a
-**vacatable** slot (Wish 2).*
+*The Prologue's knights and knaves. A native's kind is a **vacatable**
+slot (Wish 2).*
 
 ```lisp
 (schema island
@@ -1986,10 +1975,10 @@ possible-knights  (at state 5)
 
 # Appendix E — Why seven ideas, no more, no fewer
 
-*Seven is the size of an independent set: drop any one idea, and a
+*Seven is the size of an independent set: drop any one idea and a
 coherent language remains that satisfies the other six — a language
-that exists. Each idea is therefore a genuine decision, witnessed by
-the neighbour you get without it:*
+that exists. So each idea is a genuine decision, witnessed by the
+neighbour you get without it:*
 
 | Dropped idea                                   | The language you get instead                                                                                                                            |
 | ---------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -2002,18 +1991,18 @@ the neighbour you get without it:*
 | 7 — vocabulary grows, meaning does not        | computing macros — Lisp: expressive, and errors stop pointing at lines the author wrote                                                                |
 
 *Two witnesses separate ideas that look mergeable. TLA+ satisfies
-idea 2 — invariants are checked, not assumed — while violating idea 4:
-theorems live in the spec file. So "the model is inviolate" is two
+idea 2 (invariants are checked, not assumed) but violates idea 4
+(theorems live in the spec file), so "the model is inviolate" is two
 decisions, not one. A language with in-file version blocks satisfies
-idea 3 while violating idea 5 — so "time is derived" and "authorship
-time belongs to version control" are separable too.*
+idea 3 but violates idea 5, so "time is derived" and "authorship time
+belongs to version control" are separable too.*
 
 *The count is pinned from both sides. Not fewer: each idea has a
-nearby-language witness, so none is derivable from the others —
-removing one does not shorten the list, it changes the language into
-one of the seven neighbours above. Not more: the grant-tags of §1
-cover all twelve wishes, so an eighth idea would either grant nothing
-or grant something no puzzle asked for.*
+nearby-language witness, so none follows from the others — removing one
+does not shorten the list; it turns the language into one of the seven
+neighbours above. Not more: the grant-tags of §1 cover all twelve
+wishes, so an eighth idea would grant either nothing or something no
+puzzle asked for.*
 
 # Appendix F — The wish list, answered
 
@@ -2037,14 +2026,15 @@ or grant something no puzzle asked for.*
 # Appendix G — Problems tractable with ***Writ***
 
 *A problem fits when its world has finitely many kinds of pieces, its
-rules read as "only if … then this changes", its laws read as "these two
-routes must agree", and its questions are reachability, liveness, lists,
-or silence. Out of scope: quantities, probabilities, continuous time, and
-unbounded populations — unless honestly reduced to small named scales.*
+rules read "only if … then this changes", its laws read "these two
+routes must agree", and its questions concern reachability, liveness,
+lists or silence. Out of scope: quantities, probabilities, continuous
+time and unbounded populations — unless honestly reduced to small named
+scales.*
 
-Every domain below asks the same six shapes of question — trap, law
-violation, vacancy, silence, comparison, embedding — of different
-furniture; §3 works three of them through to their mechanisms.
+Every domain below asks the same six kinds of question — trap, law
+violation, vacancy, silence, comparison, embedding — about different
+furniture; §3 traces three of them to their mechanisms.
 
 **Constitutional design.** Organs, powers, and the laws between them.
 
@@ -2128,7 +2118,7 @@ furniture; §3 works three of them through to their mechanisms.
 
 # Appendix H — Design notes: neighbouring languages
 
-The niche is partially occupied. The nearest neighbours, and where each
+The niche is partly occupied. The nearest neighbours, and where each
 parts ways with the Prologue's wish list and the ideas of §1:
 
 | Neighbour                            | Covers                                                                                                                                             | Parts ways                                                                                                                                                     |
@@ -2140,9 +2130,9 @@ parts ways with the Prologue's wish list and the ideas of §1:
 | Answer-set programming (clingo)      | list answers native; weak constraints ≈ law as observable; absence representable                                                                   | everything encodable, nothing given: no schema or translation story, no route witnesses                                                                        |
 | Catlab.jl / ACSets                   | the mathematical lineage itself: Ologs, instances, functors, migrations; rewriting as dynamics                                                      | a library, not a notation; total functors; no claims layer, no witness discipline                                                                              |
 
-Two things fall out. **Branching time is the sharpest divide.** `live` —
+Two things stand out. **Branching time is the sharpest divide.** `live` —
 "from every reachable situation the goal remains reachable" — is a
-branching-time property; the mainstream temporal tools are linear-time,
+branching-time property. The mainstream temporal tools are linear-time,
 and the tools that do speak branching time have no ontology surface. The
 trap-detector wish sits in that gap. **Five things appear in no
 neighbour, in any combination:** the `accept` ledger of owned
@@ -2161,15 +2151,15 @@ Not recoverable there: `gap`, a template layer whose errors point at
 authored lines, and a path-equation surface a domain expert can read.
 The alternative is Event-B with ProB — the one neighbour with both
 partiality and branching time — at the cost of every reader who is not a
-formal-methods practitioner. Weighing those two costs against a new
-small language is the build-versus-adopt decision; this specification is
-the build branch.
+formal-methods practitioner. The build-versus-adopt decision weighs
+those two costs against a new small language; this specification is the
+build branch.
 
 # Appendix I — ***Writ*** as a category-theory workbench
 
 *How each classical categorical concept — category, functor, natural
 transformation, limit, pullback, colimit, adjunction — is expressed in
-Writ. The thesis in one sentence:*
+**Writ**. The thesis in one sentence:*
 
 > **Writ never spells these concepts as keywords. Each one is either the
 > *semantics* of an existing construct, a *pattern* written with existing
@@ -2191,23 +2181,24 @@ All examples use the running example of §4.
 
 ## I.1 Categories
 
-***Writ*** contains **three** categories per model — two presented, one derived.
+Each ***Writ*** model contains **three** categories: two presented, one
+derived.
 
 **The world category** is what `schema` declares (§8): objects are types,
 morphisms are arrows and their composites (paths), and equations impose
-the relations. This is precisely a finitely presented category — an Olog:
+the relations. This is exactly a finitely presented category — an Olog:
 
 ![The schema as an Olog: a finitely presented category](diagrams/schema-olog.svg)
 
 **The control quiver** is the second presented structure: one edge per
 `transition` (§10). It is deliberately just a quiver (a graph, no
-equations) — the free category on it is generated, not written.
+equations); the free category on it is generated, not written.
 
 **The derived state category** is what the interrogator computes: objects
 are reachable situations, morphisms are move sequences, composition is
 concatenation, identities are "do nothing". It is the free category on
 the reachable transition graph (§12.3). Nobody writes it; everybody
-interrogates it — every modality is a hom-set question about it, and
+interrogates it: every modality is a hom-set question about it, and
 every witness is one of its morphisms.
 
 ![The state category: reachable situations and the moves between them, with same-agency violations double-bordered](diagrams/state-category.svg)
@@ -2218,28 +2209,27 @@ every witness is one of its morphisms.
 
 **Functor 1 — the instance.** `instance` *is* a functor from the world
 category to Par(FinSet) (§9.1): open types go to rosters, enumerated
-types to their declared sets, arrows to (partial) functions.
-Functoriality is what the build checks when it validates every cell
-against dom and cod:
+types to their declared sets, arrows to (partial) functions. The build
+checks functoriality when it validates every cell against dom and cod:
 
 ![The instance as a functor from the world category into Par(FinSet)](diagrams/instance-functor.svg)
 
 **Functor 2 — the dynamics.** The set of `transition` datums *is* a
 functor from the control quiver to partial endo-maps of the instance
-space: each edge is sent to the map whose domain of definition is the
-`when` and whose action is the `do`. A transition datum is the
-tabulation of this functor at one edge:
+space: each edge goes to the map whose domain of definition is the
+`when` and whose action is the `do`. A transition datum tabulates this
+functor at one edge:
 
 ![The dynamics functor sending a quiver edge to a partial endo-map of the instance space](diagrams/dynamics-functor.svg)
 
-(Note the partiality drawn: the map is undefined at the situations
-already captured — no arrow leaves them.)
+(The drawing shows the partiality: the map is undefined at situations
+already captured, so no arrow leaves them.)
 
-**Functors 3–5 — the interrogator's.** Between *schemas*, functors are
+**Functors 3–5 — the interrogator's.** Functors between *schemas* are
 declared in claims files (§16.4) and used three ways: **transport** (pull
 a reference schema's properties back along the map), **compare** (a map
 file of bare `(map X Y)` datums relating two versions' schemas, §17),
-and **solve** (search for the maps rather than write them, §17):
+and **solve** (search for the maps instead of writing them, §17):
 
 ```lisp
 (functor eu-view (from oversight) (to eu-accession)
@@ -2252,11 +2242,11 @@ and **solve** (search for the maps rather than write them, §17):
 
 ![A schema map from oversight to eu-accession](diagrams/schema-map.svg)
 
-What the tool checks is exactly functoriality made finite: totality over
-the scope, dom/cod preservation, and equation preservation (semantic —
+The tool checks exactly functoriality made finite: totality over the
+scope, dom/cod preservation, and equation preservation (semantic —
 evaluated against the target's instance). A failed totality check is the
-early-warning system: a new arrow with no image *names the power that has
-no compliant reading in the target's terms*.
+early warning: a new arrow with no image *names the power that has no
+compliant reading in the target's terms*.
 
 ## I.3 Natural transformations
 
@@ -2269,8 +2259,8 @@ concretely:
 
 Both routes from "docket in X" to the bottom-right must agree: mapping
 the case and then taking its investigator equals taking the investigator
-and then mapping the bureau. That *is* naturality, and over finite
-rosters it is a finite check — so the interrogator searches for such maps
+and then mapping the bureau. That *is* naturality. Over finite rosters
+it is a finite check, so the interrogator searches for such maps
 completely (§17):
 
 ```bash
@@ -2288,11 +2278,11 @@ systematically).
 
 ## I.4 Limits and pullbacks
 
-The kernel deliberately has no `pullback` keyword — because the *shape*
-is already writable, and only the *universal property* needs a tool.
+The kernel deliberately has no `pullback` keyword: the *shape* is
+already writable, and only the *universal property* needs a tool.
 
-**Declaring the shape** is a span plus an equation. "A joint delegation
-is an MP and a senator from the same region":
+**Declaring the shape** takes a span plus an equation. "A joint
+delegation is an MP and a senator from the same region":
 
 ```lisp
 (type joint-delegation
@@ -2305,10 +2295,10 @@ is an MP and a senator from the same region":
 ![A relation as a span: joint-delegation with two fixed legs](diagrams/span-joint-delegation.svg)
 
 The equation gives **soundness**: every rostered delegation really is
-same-region. What no declaration can give is **completeness** — that the
-roster contains *all* same-region pairs. That is the universal property
-of the pullback `mp ×_region senator`, and over finite rosters it is one
-scan (§17):
+same-region. No declaration can give **completeness** — that the roster
+contains *all* same-region pairs. That is the universal property of the
+pullback `mp ×_region senator`, and over finite rosters it is one scan
+(§17):
 
 ```bash
 writ check oversight.writ --universal joint-delegation
@@ -2316,56 +2306,57 @@ writ check oversight.writ --universal joint-delegation
 ```
 
 Products (span, no equation) and equalizers (one arrow pair, one
-equation) follow the identical pattern: shape in the language,
-universality in the tool. The split is principled, not accidental — the
-shape is *ontology* (what a joint delegation is), universality is a
-*claim about an instance* (this roster is exhaustive), and ***Writ*** keeps
-ontology and claims in different places by design (Pivotal idea 4).
+equation) follow the same pattern: shape in the language, universality
+in the tool. The split is principled, not accidental: the shape is
+*ontology* (what a joint delegation is), universality is a *claim about
+an instance* (this roster is exhaustive), and ***Writ*** keeps ontology
+and claims apart by design (Pivotal idea 4).
 
 ## I.5 Colimits and pushouts
 
 One colimit is load-bearing in the kernel itself: **`load` computes the
 pushout of libraries along their shared base** (§6.2). Loading is
-idempotent per file — each file's datums enter the universe once, however
-many load paths reach it — which is exactly gluing along the shared part
-rather than a coproduct that would explode every diamond into
+idempotent per file — each file's datums enter the universe once,
+however many load paths reach it. That is exactly gluing along the
+shared part, not a coproduct that would turn every diamond into
 redeclaration errors:
 
 ![The load diamond: two load paths reach stdlib.writ, its datums enter once](diagrams/load-diamond.svg)
 
-Two libraries with *no* shared base glue along the empty library — the
+Two libraries with *no* shared base glue along the empty library: the
 pushout degenerates to the coproduct, which is why loading two unrelated
-libraries is also just correct. The general lesson repeats the thesis:
-the colimit is not a keyword; it is the *semantics of an existing word*,
-and getting it wrong (textual inclusion) was a bug the categorical
-reading diagnosed.
+libraries is also correct. The general lesson repeats the thesis: the
+colimit is not a keyword but the *semantics of an existing word*, and
+getting it wrong (textual inclusion) was a bug the categorical reading
+diagnosed.
 
 Colimits of *instances* (two configurations glued along a shared part)
-are writable by hand — rosters and valuations union, shared entities
-listed once — and deliberately have no dedicated verb: the finite case is
-plain bookkeeping.
+can be written by hand — rosters and valuations union, shared entities
+listed once — and deliberately have no dedicated verb: the finite case
+is plain bookkeeping.
 
 ## I.6 Adjunctions
 
 Adjunctions in ***Writ*** are **theory that guarantees the verbs compose** —
-never syntax. Two of them are present.
+never syntax. Two are present.
 
 **Data migration: Δ ⊣ Σ ⊣ Π.** A schema functor F : S → T induces, on
-instances, the *pullback migration* Δ_F going the other way —
+instances, the *pullback migration* Δ_F going the other way:
 re-expressing a T-instance in S's terms. That is `writ migrate --along F`
 (§17), used to import a reference framework's configuration into a
 model's own vocabulary for side-by-side interrogation:
 
 ![Migration: a schema map F upstairs induces a functor on instances downstairs](diagrams/migration-functor.svg)
 
-Note the reversal of direction between the two rows — the signature of a
-contravariant induced map, and the thing the adjunction organizes: Δ_F
-has a left adjoint Σ_F (freely add what's missing) and a right adjoint
-Π_F (demand unique matches), and the adjunction laws are what guarantee
-the three compose coherently when Σ and Π arrive as verbs. The adjunction
-is never declared; it is the *correctness argument* for the tooling.
+The direction reverses between the two rows. That reversal is the
+signature of a contravariant induced map, and what the adjunction
+organizes: Δ_F has a left adjoint Σ_F (freely add what's missing) and a
+right adjoint Π_F (demand unique matches), and the adjunction laws
+guarantee the three compose coherently when Σ and Π arrive as verbs.
+The adjunction is never declared; it is the *correctness argument* for
+the tooling.
 
-**Free ⊣ forgetful.** The second adjunction is already silently at work:
+**Free ⊣ forgetful.** The second adjunction is already at work, silently:
 the derived state category is the **free category** on the reachable
 transition graph — the left adjoint of the forgetful functor from
 categories to graphs, applied by the interrogator every time it
@@ -2387,7 +2378,7 @@ this adjunction, stated as semantics.
 | Adjunction Δ ⊣ Σ ⊣ Π         | `writ migrate --along` (Δ today)                  | interrogator; adjunction = correctness argument     |
 | Adjunction free ⊣ forgetful  | the state category's very existence              | interrogator: enumeration                           |
 
-Reading the table columnwise is reading the design: the *language* column
+Reading the table by column is reading the design: the *language* column
 contains only what defines a model; the *tool* column contains every
 question and every search; and no row needed a new kernel word — the
 twenty-six are enough.
