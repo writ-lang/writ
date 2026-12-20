@@ -24,9 +24,11 @@ const hl = await createHighlighter({
   themes: ['github-light', 'github-dark'],
   langs: [{ ...grammar, name: 'writ' }],
 });
+// Parentheses are coloured by depth, with the bracket colours of GitHub's
+// VS Code themes, as the editor shows them (writ-vscode turns this on).
 const modes = [
-  ['light', 'github-light', '#d0d7de'],
-  ['dark', 'github-dark', '#30363d'],
+  ['light', 'github-light', '#d0d7de', ['#0969da', '#1a7f37', '#9a6700', '#cf222e', '#bf3989', '#8250df']],
+  ['dark', 'github-dark', '#30363d', ['#79c0ff', '#56d364', '#e3b341', '#ffa198', '#ff9bce', '#d2a8ff']],
 ];
 
 // Every token is placed at its column, so alignment holds whatever monospace
@@ -39,8 +41,25 @@ const FAMILY = "ui-monospace, SFMono-Regular, Menlo, Consolas, 'DejaVu Sans Mono
 
 const esc = (t) => t.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 
-function svg(code, theme, border) {
-  const { tokens, bg, fg } = hl.codeToTokens(code, { lang: 'writ', theme });
+// Split tokens so each parenthesis outside a comment or string is its own
+// token, coloured by its nesting depth.
+function rainbow(tokens, palette) {
+  let depth = 0;
+  return tokens.map((line) => line.flatMap((t) => {
+    const scopes = (t.explanation ?? []).flatMap((e) => e.scopes.map((x) => x.scopeName));
+    if (scopes.some((x) => x.startsWith('comment') || x.startsWith('string'))) return [t];
+    return t.content.split(/([()])/).filter(Boolean).map((part) => {
+      if (part === '(') return { content: part, color: palette[depth++ % palette.length] };
+      if (part === ')') return { content: part, color: palette[--depth % palette.length] };
+      return { content: part, color: t.color };
+    });
+  }));
+}
+
+function svg(code, theme, border, palette) {
+  const res = hl.codeToTokens(code, { lang: 'writ', theme, includeExplanation: true });
+  const { bg, fg } = res;
+  const tokens = rainbow(res.tokens, palette);
   const cols = Math.max(...code.split('\n').map((l) => l.length));
   const w = Math.ceil(PAD_X * 2 + cols * CHAR);
   const h = Math.ceil(PAD_Y * 2 + tokens.length * LINE);
@@ -65,9 +84,9 @@ ${lines}
 for (const file of files) {
   const code = fs.readFileSync(file, 'utf8').replace(/\n+$/, '');
   const name = path.basename(file).replace(/\.writ$/, '');
-  for (const [mode, theme, border] of modes) {
+  for (const [mode, theme, border, palette] of modes) {
     const out = path.join(outDir, `${name}-${mode}.svg`);
-    fs.writeFileSync(out, svg(code, theme, border));
+    fs.writeFileSync(out, svg(code, theme, border, palette));
     console.log(out);
   }
 }
