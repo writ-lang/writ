@@ -146,10 +146,9 @@ from the rest.
 3. **A small text denotes a large, fully known object.** *(grants wishes 1, 3, 4, 5, 8)*
    The model is a page of rules (a finite presentation); its meaning is
    every situation those rules can produce (§12). Every list in the
-   language is finite (§1 of Part II onward: no numbers, no recursion,
-   no unbounded chains), so that meaning is finite, and any question
-   about it can be answered by exhaustion, with a concrete route as
-   evidence.
+   language is finite (§12.4: no numbers, no recursion, no unbounded
+   chains), so that meaning is finite, and any question about it can be
+   answered by exhaustion, with a concrete route as evidence.
 4. **Definition and interrogation are separate documents.** *(grants wishes 5, 6, 8, 12)*
    A model contains no questions. Questions — "can this ever happen",
    "can this always still happen", "does this law hold" — live in
