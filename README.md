@@ -114,7 +114,8 @@ The *model* says what exists, where it starts, and which *moves* are allowed:
     (do (set farmer.at TO) (set X.at TO))))
 
 ;; ── 5. The moves ────────────────────────────────────────────────────────────
-;; The eight actual moves, made from the two templates.
+;; Every move the puzzle allows: the farmer goes over or comes back,
+;; alone or with the wolf, the goat or the cabbage.
 (cross go-alone   left right)         (cross back-alone   right left)
 (take  go-wolf    wolf left right)    (take  back-wolf    wolf right left)
 (take  go-goat    goat left right)    (take  back-goat    goat right left)
