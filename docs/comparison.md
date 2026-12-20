@@ -1,50 +1,88 @@
 # How ***Writ*** compares
 
-***Writ*** borrows from tools that already exist. This page says what it
-shares with each one and what it does differently. The formal version is
-[kernel spec, Appendix H](kernel-spec.md#appendix-h--design-notes-neighbouring-languages).
+Most specification tools aim to describe anything, and pay for it: their
+answers only hold up to a size you pick. ***Writ*** is built for one job,
+systems that run on *rules*, and makes the opposite trade. It gives up
+computation, so every answer covers every case.
 
-**State machines (UML, XState).** You draw the states yourself, and bugs hide
-in the ones you didn't draw. In ***Writ*** you write the *rules*, and it builds
-every *state* for you, including the ones nobody thought of.
+## What you get only from ***Writ***
 
-**TLA+.** The closest tool, and the more powerful one: it has numbers, lists
-and proofs. ***Writ*** gives that up and gets back:
-
-- **"Never" means never.** TLA+ checks up to a size you choose. A ***Writ***
-  *model* is finite by design, so every case gets checked.
+- **A *no* is a proof.** Other checkers search up to a size you choose, so
+  their *no* means "not within that size". A ***Writ*** *model* is finite by
+  design, so ***Writ*** checks every reachable *state*, and *never* means
+  never.
 - **Points of no return.** ***Writ*** asks "wherever we end up, can we still
-  reach the goal?" TLA+'s checker can't ask that.
-- **Readable.** The language has 26 words. Someone who doesn't program can
-  review a *model*.
-- **Changes show what they broke.** `writ compare` lists what an edit lost.
-- **Answers checked twice**, the second time by a separate checker proved
-  correct ([certificates.md](certificates.md)).
+  reach the goal?" That one question finds traps, deadlocks and rollbacks that
+  can no longer happen. TLA+'s checker and Alloy cannot ask it.
+- **Broken *laws* are shown, not hidden.** An Alloy `fact` deletes every case
+  that breaks it; TLA+'s checker stops at the first one by default. ***Writ*** keeps them
+  all and tells you which *moves* can break the *law*, how many reachable
+  *states* break it, and the shortest *route* to one. A break you accept on
+  purpose is written down (`accept`), and any other break is flagged.
+- **Silence is visible.** Where the *rules* say nothing, ***Writ*** shows it.
+  A *gap* someone declared is kept apart from a *dead end* nobody noticed.
+- **Questions live outside the *model*.** A `.claims` file can't change what
+  the *model* means. The same questions can be put to every version of the
+  *model*.
+- **Changes show what they broke.** `writ compare`, also across git revisions,
+  lists which guarantees an edit kept, **LOST** and gained.
+- **Every answer is checked twice**, the second time by an independent checker
+  proved correct in Lean ([certificates.md](certificates.md)).
+- **The people who own the rules can read it.** The language has 26 words. A
+  compliance officer or an architect can review a *model* without learning
+  temporal logic.
+- **Safe to hand to an AI assistant.** Through `writ-mcp` an assistant checks a
+  system instead of guessing, and it cannot quietly weaken your questions to
+  make them pass ([mcp.md](mcp.md)).
 
-**Alloy.** Also checks up to a size you choose. And when an Alloy rule is
-broken, Alloy hides those cases; ***Writ*** keeps them and shows how they
-happen.
+## Tool by tool
 
-**Tests.** Tests try some cases; ***Writ*** tries them all. But it checks your
-*rules*, not your code, so keep your tests.
+**State machines (UML, XState).** You draw the *states* yourself, and the bugs
+hide in the ones you didn't draw. In ***Writ*** you write the *rules*, and it
+builds every *state* for you, including the ones nobody thought of.
 
-**Solvers (Z3, clingo).** They find one answer that fits the constraints.
-***Writ*** works on systems that change step by step, and shows the steps
-that lead to each answer.
+**TLA+.** A TLA+ action is the same idea as a ***Writ*** *move*: a condition
+and a change. But TLA+ is a general specification language, with numbers,
+sequences and unbounded data. That is why its checker needs you to pick a
+size, and why its answers stop at that size. Its properties are written inside
+the spec, and it has no way to ask about points of no return, no record of
+accepted breaks, and no diff of guarantees between versions. ***Writ*** gives
+up the general language to get all of these.
+
+**Alloy.** Close to ***Writ*** in how it describes things and links between
+them, but it also checks up to a size you choose, and an Alloy `fact` deletes
+every case that breaks it. Once a rule is written as a fact, "which step breaks
+this rule?" can no longer be asked. In ***Writ*** it always can.
+
+**Tests and property-based testing.** Tests try the cases someone thought of;
+property-based testing tries random ones. Both can find a bug; neither can show
+there isn't one. ***Writ*** tries every case. It checks your *rules*, not your
+code, so use it on the policy, the design or the runbook, where these bugs
+start, and keep your tests for the code.
+
+**Solvers (Z3, clingo).** They find one answer that fits a set of constraints,
+and you build the encoding yourself. ***Writ*** works on systems that change
+step by step, and every answer is a *route* you can replay.
+
+## At a glance
 
 | | State machine | TLA+ | Alloy | Tests | ***Writ*** |
 |---|---|---|---|---|---|
-| States written by hand | yes | no | no | — | **no** |
-| "Never" is guaranteed | no | up to a size | up to a size | no | **yes** |
+| Every *state* found for you | no | yes | yes | no | **yes** |
+| *Never* holds for every case | no | up to a size | up to a size | no | **yes** |
 | Finds points of no return | no | no | no | no | **yes** |
+| Shows every broken *law*, with the *route* | no | first one, by default | not for a `fact` | the cases tried | **yes** |
+| Questions kept apart from the *model* | no | no | no | yes | **yes** |
 | Shows what a change broke | no | no | no | partly | **yes** |
-| Numbers and arithmetic | — | **yes** | some | **yes** | no |
+| Answers re-checked independently | no | no | no | no | **yes** |
+| Arithmetic between changing values | — | yes | some | yes | no |
 
-## When to use something else
+## Where ***Writ*** stops
 
-- You need numbers and arithmetic between changing values: TLA+.
-- You need timing: UPPAAL. Probabilities: PRISM.
-- You want to test the code itself: keep your tests. ***Writ*** checks the
-  rules the code is meant to follow.
+***Writ*** has no arithmetic between changing values, a fixed set of things,
+and no timing or probabilities. If your rules need those, use TLA+ for
+arithmetic, UPPAAL for timing and PRISM for probabilities.
+[tractability.md](tractability.md) says whether your problem fits.
 
-Whether a problem fits ***Writ***: [tractability.md](tractability.md).
+For the formal comparison, see
+[kernel spec, Appendix H](kernel-spec.md#appendix-h--design-notes-neighbouring-languages).
