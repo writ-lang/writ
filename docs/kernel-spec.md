@@ -2153,7 +2153,7 @@ build branch.
 transformation, limit, pullback, colimit, adjunction — is expressed in
 **Writ**. The thesis in one sentence:*
 
-> **Writ never spells these concepts as keywords. Each one is either the
+> ***Writ*** **never spells these concepts as keywords. Each one is either the
 > *semantics* of an existing construct, a *pattern* written with existing
 > words, or a *verb* of the interrogator — and knowing which is which is
 > knowing the design.**
