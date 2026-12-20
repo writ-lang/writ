@@ -14,11 +14,11 @@ ARG LEAN_VERSION=v4.33.1
 
 # Lean needs a C compiler to link; lake wants git even with no dependencies.
 RUN apt-get update && apt-get install -y --no-install-recommends \
-      ca-certificates=20250419~deb12u1 \
+      ca-certificates=20250419~deb12u2 \
       curl=7.88.1-10+deb12u15 \
       git=1:2.39.5-0+deb12u3 \
       gcc=4:12.2.0-3 \
-      libc6-dev=2.36-9+deb12u14 \
+      libc6-dev=2.36-9+deb12u15 \
       make=4.3-4.1 \
  && rm -rf /var/lib/apt/lists/*
 
