@@ -1,0 +1,9 @@
+{
+  "name": "render-code-images",
+  "private": true,
+  "description": "Render .writ files as syntax-highlighted SVGs for the README",
+  "type": "module",
+  "dependencies": {
+    "shiki": "^3.0.0"
+  }
+}
