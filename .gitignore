@@ -56,3 +56,7 @@ Thumbs.db
 .claude/settings.local.json
 .direnv/
 .env
+
+# ── README code images (scripts/render-code-images) ──
+/scripts/render-code-images/node_modules/
+/scripts/render-code-images/package-lock.json

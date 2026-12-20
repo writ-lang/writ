@@ -59,98 +59,25 @@ goat eats the cabbage.
 The vocabulary of the river world goes in a *library*, so other puzzles can
 reuse it:
 
-```lisp
-;; river.lib.writ
-;; A library: the vocabulary of the river world, written once. Any model can
-;; `load` it, so many puzzles (a bigger boat, a fourth passenger) can share it.
-
-;; ── What exists ─────────────────────────────────────────────────────────────
-;; Two banks, and things that are each on one of them.
-(schema river
-  (type bank (left right))
-  (type thing (arrow at (to bank))))
-
-;; ── Rules, as named conditions ──────────────────────────────────────────────
-;; A `form` gives a name to a piece of text, so it can be used by name later.
-;; It adds nothing new; it only saves writing the same thing many times.
-
-;; `alone`: A and B are on the same bank, and the farmer is not.
-(form (alone A B BANK)
-  (and (is A.at BANK) (is B.at BANK) (not (is farmer.at BANK))))
-
-;; `safe`: the goat is not alone with the wolf, or with the cabbage.
-(form safe
-  (not (or (alone wolf goat left)    (alone wolf goat right)
-           (alone goat cabbage left) (alone goat cabbage right))))
-
-;; ── Kinds of move ───────────────────────────────────────────────────────────
-;; A `transition` is a rule for one step: `when` says in which states the step
-;; is allowed, and `do` says what it changes. You never list the states:
-;; Writ applies the rule to every state where `when` holds.
-;;
-;; Two kinds of move, written once as templates:
-;;   `cross`: when it is safe, the farmer crosses alone;
-;;   `take`:  when it is safe, he takes one thing with him.
-;; Once it is not safe, it is too late: no move is allowed.
-(form (cross NAME FROM TO)
-  (transition NAME
-    (when (and safe (is farmer.at FROM)))
-    (do (set farmer.at TO))))
-(form (take NAME X FROM TO)
-  (transition NAME
-    (when (and safe (is farmer.at FROM) (is X.at FROM)))
-    (do (set farmer.at TO) (set X.at TO))))
-```
+<a href="docs/examples/river/river.lib.writ"><picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/images/readme/river.lib-dark.png">
+  <img src="docs/images/readme/river.lib-light.png" width="682" alt="river.lib.writ: the schema (banks, and things on a bank), the named conditions alone and safe, and the move templates cross and take">
+</picture></a>
 
 The *model* loads the library, then says where everything starts and which
 *moves* are allowed:
 
-```lisp
-;; river.writ
-;; One puzzle, built from the library: who is there, where they start,
-;; and which moves are allowed.
-(load "river.lib.writ")
-
-;; ── Where it starts ─────────────────────────────────────────────────────────
-;; One arrangement of the things: here, everyone on the left bank.
-(instance everyone-left river
-  (thing farmer (at left))
-  (thing wolf (at left))
-  (thing goat (at left))
-  (thing cabbage (at left)))
-
-;; Not commands, just labels: this model's world is `river`,
-;; and its first arrangement is `everyone-left`.
-(use river)
-(initial everyone-left)
-
-;; ── The moves ───────────────────────────────────────────────────────────────
-;; Every move the puzzle allows: the farmer goes over or comes back,
-;; alone or with the wolf, the goat or the cabbage.
-(cross go-alone             left  right)
-(cross back-alone           right left)
-(take  go-wolf      wolf    left  right)
-(take  back-wolf    wolf    right left)
-(take  go-goat      goat    left  right)
-(take  back-goat    goat    right left)
-(take  go-cabbage   cabbage left  right)
-(take  back-cabbage cabbage right left)
-```
+<a href="docs/examples/river/river.writ"><picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/images/readme/river-dark.png">
+  <img src="docs/images/readme/river-light.png" width="682" alt="river.writ: loads the library, starts with everyone on the left bank, and lists the eight moves">
+</picture></a>
 
 The questions live in their own file:
 
-```lisp
-;; river.claims
-(property solvable
-  "everything can reach the right bank intact"
-  (possible (and (is farmer.at right) (is wolf.at right)
-                 (is goat.at right)   (is cabbage.at right))))
-
-(property no-blunders
-  "from every reachable arrangement, the crossing can still succeed"
-  (live (and (is farmer.at right) (is wolf.at right)
-             (is goat.at right)   (is cabbage.at right))))
-```
+<a href="docs/examples/river/river.claims"><picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/images/readme/river.claims-dark.png">
+  <img src="docs/images/readme/river.claims-light.png" width="642" alt="river.claims: two questions, solvable (everything can reach the right bank) and no-blunders (from everywhere, success is still reachable)">
+</picture></a>
 
 ```console
 $ writ check river.writ --claims river.claims
@@ -185,6 +112,9 @@ step 4. It also lists six *dead ends*, the arrangements where something gets
 eaten, and shows that one careless first *move* (the farmer crossing alone)
 already leads to one. You never wrote those 16 *states*; ***Writ*** found them
 from the *rules*.
+
+The three files are in [docs/examples/river](docs/examples/river): click an
+image to open its file, or run it yourself.
 
 **To write your own, start with [the tour](docs/tour.md).**
 
@@ -296,6 +226,11 @@ Plain OCaml and dune, standard library only. The engine is three layered
 libraries — data model, front end, interrogator — and only the three
 executables (`tooling/cli`, `tooling/lsp/bin`, `tooling/mcp/bin`) do I/O.
 Patches, the CLA and the release procedure: [CONTRIBUTING.md](CONTRIBUTING.md).
+
+The README's code images are rendered from
+[docs/examples/river](docs/examples/river) with the VS Code extension's
+grammar: [scripts/render-code-images](scripts/render-code-images/render.mjs).
+Re-render them when you change an example.
 
 Not yet built: schema dictionaries (kernel spec §16.4) and `writ solve`.
 
