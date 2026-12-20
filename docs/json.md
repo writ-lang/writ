@@ -1,23 +1,23 @@
 # The JSON output
 
 With `--json`, every verb that answers a question prints one JSON object
-instead of prose. Both are rendered from the same engine values
+instead of prose. Both come from the same engine values
 (`runtime/report.ml` and `tooling/report_json/report_json.ml`). The exit status
-is unchanged and also carried as `exit`.
+does not change, and is also given as `exit`.
 
-Everywhere:
+Rules that hold in every object:
 
-- **A route carries landings.** A witness is `[{"move": M, "to": N}, …]`: the
-  move's name and the index of the situation it lands in — the index `writ
-  show --at N` and `writ query --at N` take.
-- **A vacant cell is `null`** (the prose prints `∅`).
-- **Names are the model's**, spelled exactly as the model spells them.
-- **Provenance rides along.** A witness step and an equation carry `origin`:
-  the text of the `; writ:origin …` pragma above the move or law
+- **A *route* lists landings.** A *witness* is `[{"move": M, "to": N}, …]`:
+  the *move*'s name and the index of the *situation* it lands in. That index is
+  what `writ show --at N` and `writ query --at N` take.
+- **A vacant cell is `null`.** The prose prints `∅`.
+- **Names are the *model*'s**, spelled exactly as the *model* spells them.
+- **Origins come along.** A *witness* step and an equation carry `origin`: the
+  text of the `; writ:origin …` pragma above the *move* or *law*
   ([bridges.md](bridges.md) §5), or `null`.
 
-`writ check … --certificate FILE` writes this object into a certificate,
-alongside the model, for a second checker to re-derive
+`writ check … --certificate FILE` writes the `check` object into a certificate,
+next to the *model*, so a second checker can re-derive it
 ([certificates.md](certificates.md)).
 
 ## `writ check MODEL [--claims F] --json`
@@ -42,19 +42,24 @@ alongside the model, for a second checker to re-derive
 }
 ```
 
-- `violated` is `null` when the law is never broken in a reachable situation.
-- `verdict` is `"holds"`, `"fails"` or `"n/a"`; an `n/a` carries `reason`.
-- A holding `possible` carries its solution as `witness`; the other holding
-  modalities carry an empty one.
-- `stuck_at` is where a failing `live` or `inevitable` is stuck (the last `to`
-  of its witness), else `null`.
-- `fair` lists the moves an `inevitable` assumes are not starved.
-- `fibers`, with `--fiber CELL`: one object per value the cell takes —
-  `{"cells": {"gov.regime": "normal"}, "verdict", "witness", "stuck_at"}` —
-  the property asked of the situations holding that value (kernel §17).
-- `show` holds the answers of the property's `(show QUERY…)` queries at the
-  situation the verdict singles out, as query objects (`{"name", "at",
-  "rows"}`); empty if there is none.
+- `violated` is `null` when no reachable *situation* breaks the *law*.
+- `verdict` is `"holds"`, `"fails"` or `"n/a"`. An `n/a` also carries `reason`.
+- `witness`: a holding `possible` gives its solution; the other holding
+  modalities give an empty list.
+- `stuck_at` is where a failing `live` or `inevitable` gets stuck (the last
+  `to` of its *witness*); otherwise `null`.
+- `fair` lists the *moves* an `inevitable` assumes are not starved.
+- `show` holds the answers to the *property*'s `(show QUERY…)` queries at the
+  *situation* the verdict points to, as query objects (`{"name", "at",
+  "rows"}`). It is empty if there is no such *situation*.
+- `fibers`, only with `--fiber CELL`: one object per value the cell takes,
+  `{"cells": {"gov.regime": "normal"}, "verdict", "witness", "stuck_at"}`. Each
+  is the *property* asked of just the *situations* that hold that value
+  ([kernel-spec.md](kernel-spec.md) §17).
+- `certification`, present when a certificate was written: `writ-cert`'s
+  verdict as `{"status", "lines"}`. `status` is `"certified"`,
+  `"disagrees"`, `"partial"`, `"absent"` or `"failed"`; `lines` lists the
+  refuted or unchecked answers, or the error ([certificates.md](certificates.md)).
 - Without `--claims`, `unadmitted`, `stale`, `properties` and `queries` are
   empty lists.
 
@@ -69,8 +74,8 @@ alongside the model, for a second checker to re-derive
 }
 ```
 
-`status` is `"preserved"`, `"LOST"` or `"gained"`. A LOST property's witness
-runs through the new model, with indices in its space.
+`status` is `"preserved"`, `"LOST"` or `"gained"`. A LOST *property*'s
+*witness* runs through the new *model*, with indices from its state space.
 
 ## `writ show MODEL [--at N]… --json`
 
@@ -84,7 +89,7 @@ runs through the new model, with indices in its space.
 }]}
 ```
 
-A move out that ends at a gap carries `gap` (the message) instead of `to`.
+A *move* out that ends at a *gap* carries `gap` (the message) instead of `to`.
 
 ## `writ query MODEL NAME [--at N] --json`
 
@@ -101,10 +106,12 @@ A move out that ends at a gap carries `gap` (the message) instead of `to`.
  "edges": [{"from": 0, "to": 3, "moves": ["capture-watchdog"], "lit": true}]}
 ```
 
-`by` is `"phase"` or `"situation"`. A node's `id` is its situation's index (for
-a phase, the least in it); `size` counts a phase's situations; `final` means
-nothing leads out; `gaps` lists the gap messages fired from inside; `lit` marks
-what a `--witness` route passes through.
+- `by` is `"phase"` or `"situation"`.
+- `id` is the node's *situation* index; for a phase, the lowest index in it.
+- `size` counts the *situations* in a phase.
+- `final` means nothing leads out.
+- `gaps` lists the *gap* messages fired from inside the node.
+- `lit` marks what a `--witness` *route* passes through.
 
 ## `writ derive MODEL RULES RELATION --json`
 
@@ -113,8 +120,8 @@ what a `--witness` route passes through.
  "rows": [["0", "0"], ["0", "1"]]}
 ```
 
-Cells are strings, a situation as its index. `columns` names each column's
-sort: `situation`, `edge`, or a schema type.
+Cells are strings; a *situation* is written as its index. `columns` names each
+column's sort: `situation`, `edge`, or a schema type.
 
 With `--why`, the derivation tree:
 
@@ -128,5 +135,5 @@ With `--why`, the derivation tree:
  ]}
 ```
 
-A fact with no `premises` is read off the model. A fact that does not hold
-answers `{"fact": [...], "derived": false}` and exits 0.
+A fact with no `premises` is read straight off the *model*. A fact that does
+not hold answers `{"fact": [...], "derived": false}` and exits 0.
