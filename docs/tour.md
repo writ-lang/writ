@@ -1,9 +1,8 @@
 # A tour of ***Writ***
 
-Ten runnable steps, each adding a few words, ending with [the whole language
-on one page](#cheat-sheet); [`kernel-spec.md`](kernel-spec.md) is the
-reference. You need `writ` on your `PATH` (`make install-writ`). Line numbers
-are for reference only — strip them before running.
+Ten runnable steps, each adding a few words, then [the whole language on one
+page](#cheat-sheet). Reference: [`kernel-spec.md`](kernel-spec.md). Put `writ`
+on your `PATH` with `make install-writ`; strip line numbers before running.
 
 ---
 
@@ -34,11 +33,11 @@ are for reference only — strip them before running.
 - `schema` — what kinds of things exist, and how they point.
 - `type` — one kind of thing.
 - `instance` — one concrete filling of the schema.
-- `use` — which schema the model runs on.
+- `use` — which schema the *model* runs on.
 - `initial` — which filling it starts from.
 
-`(book hamlet)` is a **clause** declaring `hamlet` a `book`. Nothing can vary,
-so there is one situation, and with no moves it is a dead end.
+`(book hamlet)` is a **clause** declaring `hamlet` a `book`. Nothing varies,
+so there is one *situation*; with no *moves*, it is a *dead end*.
 
 ## 2. A thing with a state
 
@@ -68,8 +67,8 @@ so there is one situation, and with no moves it is a dead end.
 - `arrow` — how one kind of thing points at another.
 - `to` — where the arrow lands.
 
-A **slot** is one entity plus one arrow — the cell holding that entity's
-answer:
+A ***slot*** is one entity plus one arrow: the cell holding that entity's
+answer.
 
 ```
            status
@@ -78,7 +77,7 @@ answer:
           └───────────┘
 ```
 
-Two values are possible, but only one state is reachable: nothing moves yet.
+Two values are possible, but only one *state* is reachable: nothing moves yet.
 
 ## 3. A move, and a move back
 
@@ -99,16 +98,15 @@ Two values are possible, but only one state is reachable: nothing moves yet.
 
 **Five more — 12 of 26.**
 
-- `transition` — a move: a condition and a change.
+- `transition` — a *move*: a condition and a change.
 - `when` — the condition, called a **guard**.
-- `do` — the change, one or more **effects**.
+- `do` — the change: one or more **effects**.
 - `is` — a guard: tests a chain against a value.
 - `set` — an effect: writes one.
 
-You never write a state or an edge: `lend` contributes an edge from every
-state where its guard is true. A transition names entities, not types — there
-is no "any book" in an effect. The book is now stuck on loan; add the way
-back:
+You never write *states* or edges: `lend` adds an edge from every *state*
+where its guard holds. A *transition* names entities, not types; no effect says
+"any book". The book is now stuck on loan. Add the way back:
 
 ```lisp
  1  (transition return
@@ -125,8 +123,7 @@ back:
 
 ## 4. Asking a question
 
-Questions live in a separate file, so the same questions can be put to many
-models.
+Questions live in their own file, so many *models* can share them.
 
 ```lisp
  1  ;; library.claims
@@ -152,17 +149,17 @@ models.
 **No new language words — still 12 of 26.** These are claims-file words.
 
 - `property` — a named question, with an optional doc string.
-- `(possible F)` — some reachable state satisfies F.
-- `(never F)` — no reachable state does.
-- `(live F)` — from *every* reachable state, an F-state is still reachable.
+- `(possible F)` — some reachable *state* satisfies F.
+- `(never F)` — no reachable *state* does.
+- `(live F)` — from **every** reachable *state*, an F-*state* is still reachable.
 
-A holding `possible` prints its shortest route: each step names the situation
-it lands in (`#1`; `writ show --at 1` renders it) and the cells it changed.
-What a modality wraps is an ordinary guard, the same as a `when`.
+A holding `possible` prints its shortest *route*: each step names the
+*situation* it reaches (`#1`; `writ show --at 1` draws it) and the cells it
+changed. `F` is an ordinary guard, as in `when`.
 
 ## 5. Nothing, as itself
 
-A book on the shelf is held by nobody — and nobody is not a person.
+A book on the shelf is held by nobody, and nobody is not a person.
 
 ```lisp
  1  (schema library
@@ -212,14 +209,14 @@ A book on the shelf is held by nobody — and nobody is not a person.
 
 **Six more — 18 of 26.**
 
-- `vacatable` — a schema flag: this slot is allowed to be empty.
-- `vacant` — an instance value: it *is* empty to begin with.
-- `vacate` — an effect: empty it in a move.
+- `vacatable` — a schema flag: this *slot* may be empty.
+- `vacant` — an instance value: the *slot* starts empty.
+- `vacate` — an effect: empty it in a *move*.
 - `defined` — a guard: does this chain have an answer at all?
 - `and` — a guard: every operand true.
 - `not` — a guard: the operand false.
 
-`writ` prints an empty slot as `∅`:
+`writ` prints an empty *slot* as `∅`:
 
 ```
            status     holder
@@ -228,12 +225,12 @@ A book on the shelf is held by nobody — and nobody is not a person.
           └───────────┴────────┘
 ```
 
-With the slot empty, every `(is hamlet.holder …)` is false; `defined` asks
-whether there is an answer at all ([why partial](kernel-spec.md#23-the-arrows-are-partial)).
+While the *slot* is empty, every `(is hamlet.holder …)` is false
+([why arrows may be empty](kernel-spec.md#23-the-arrows-are-partial)).
 
 ## 6. Your own vocabulary
 
-`lend-ana` and `lend-ben` differ by one word. A form names the shape once:
+`lend-ana` and `lend-ben` differ by one word. A form writes the shape once:
 
 ```lisp
  1  (form (lend-to NAME WHO)
@@ -257,15 +254,14 @@ whether there is an answer at all ([why partial](kernel-spec.md#23-the-arrows-ar
 **One more — 19 of 26.**
 
 - `form` — declares a pattern and what it expands into.
-- `NAME`, `WHO` — ALL-CAPS **blanks**, filled by the invocation.
+- `NAME`, `WHO` — ALL-CAPS **blanks**, filled in by each use.
 
-A form only renames and pastes, so the result is identical and errors point at
-the line you wrote.
+A form only renames and pastes: same result, and errors point at your line.
 
 ## 7. A law, and the tool breaking it
 
-A book should only be lent within its own branch — two routes through the
-schema that must agree.
+A book may only be lent within its own branch: the holder's branch must
+match the book's.
 
 ```lisp
  1  (load "stdlib.writ")
@@ -305,24 +301,23 @@ schema that must agree.
 
 **Three more — 22 of 26.**
 
-- `equation` — declares a law: an arrow-chain identity that must hold.
+- `equation` — declares a *law*: two arrow chains that must give the same answer.
 - `fixed` — marks an arrow as **wiring**: set by the instance, never varying.
-- `load` — pulls in another file; `=` is a form from `stdlib.writ`.
+- `load` — pulls in another file. `=` is a form from `stdlib.writ`.
 
-`=` is vacuous: true when either side has no answer. Written with the strict
-`is`, the law is broken by the shelved book itself —
+`=` is vacuous: true when either side has no answer. With the strict `is`,
+the shelved book itself breaks the *law*:
 
 ```
  1  equation borrow-local
  2    violated in 1 reachable situations   witness:
 ```
 
-— an empty witness: the initial situation.
+The empty *witness* means the initial *situation*.
 
-A law is checked, not enforced: the violating state stays, reported with the
-move that reaches it, and the exit status is 1. *Violated in* is about what is
-reachable; *can be broken by* lists every move that writes a slot the law
-reads.
+A *law* is checked, not enforced: the violating *state* stays, `writ` reports
+the *move* reaching it, and exits 1. "Violated in" counts what is reachable;
+"can be broken by" lists every *move* that writes a *slot* the *law* reads.
 
 ## 8. Own it, or guard it
 
@@ -347,10 +342,10 @@ Either acknowledge the breakage:
 
 **No new language words — still 22 of 26.**
 
-- `accept` — claims-file vocabulary: "this move may break that law." Any
-  such move not accepted is reported `unadmitted`.
+- `accept` — a claims-file word: "this *move* may break that *law*." Any
+  such *move* not accepted is `unadmitted`.
 
-Or fix the rule by tightening the guard:
+Or fix the rule with a tighter guard:
 
 ```lisp
  1  (form (lend-to NAME WHO)
@@ -371,12 +366,11 @@ Or fix the rule by tightening the guard:
  8  0
 ```
 
-The violating state is now unreachable, and the model got smaller: a
-tighter constraint shrinks the search.
+The violating *state* is now unreachable: a tighter guard shrinks the search.
 
 ## 9. Where the rules stop
 
-Some questions the rules do not answer. Say so:
+When the rules do not answer a question, say so:
 
 ```lisp
  1  (transition lose
@@ -396,14 +390,14 @@ Some questions the rules do not answer. Say so:
 
 **One more — 23 of 26.**
 
-- `gap` — an effect: end the model here, with a message, instead of inventing
-  a successor.
+- `gap` — an effect: stop here with a message instead of inventing what
+  comes next.
 
-A gap is a declared exit; a dead end is a stop nobody wrote down.
+A *gap* is a declared exit; a *dead end* is a stop nobody wrote down.
 
 ## 10. The trap
 
-Withdrawing a book, with no way back:
+Withdraw the book, with no way back:
 
 ```lisp
  1  (type shelf-state (available lent withdrawn))    ; was (available lent)
@@ -450,12 +444,12 @@ Withdrawing a book, with no way back:
 
 **No new language words — 23 of 26, and the tour ends here.**
 
-- `query` — claims-file vocabulary: answer with the satisfying bindings.
-- `where` — binds the variables a query ranges over.
+- `query` — a claims-file word: lists the values that make a guard true.
+- `where` — names the variables a query ranges over.
 
-`lendable` holds but `always-lendable` fails: one lawful move strands the book
-where it can never be lent again, and `writ` names it. The unused words, `or`,
-`some` and `&rest`, are in the cheat sheet.
+`lendable` holds but `always-lendable` fails: one lawful *move* strands the
+book for good, and `writ` names it. The last three words, `or`, `some` and
+`&rest`, are in the cheat sheet.
 
 ## The whole model
 
@@ -517,7 +511,7 @@ where it can never be lent again, and `writ` names it. The unused words, `or`,
 | Group              | Words                                                                            | What they do                                                           |
 | ------------------ | -------------------------------------------------------------------------------- | ---------------------------------------------------------------------- |
 | **File**     | `load`                                                                         | textual include, idempotent                                            |
-| **Schema**   | `schema` `type` `arrow` `to` `of` `fixed` `vacatable` `equation` | what kinds of things exist, how they point, what must agree            |
+| **Schema**   | `schema` `type` `arrow` `to` `fixed` `vacatable` `equation`      | what kinds of things exist, how they point, what must agree            |
 | **Instance** | `instance` `vacant`                                                          | one filling of a schema, empty slots included                          |
 | **Model**    | `use` `initial`                                                              | which schema, and which filling to start from                          |
 | **Moves**    | `transition` `when` `do` `set` `vacate` `gap`                        | a condition and a change                                               |
@@ -606,17 +600,17 @@ unadmitted or stale law, a lost guarantee · **2** unreadable input.
 
 ## Things that will catch you once
 
-- **A `some`-binder can only be a chain root.** `(is hamlet.holder p)` is not
-  comparable and reports `n/a`; use `(defined hamlet.holder)`.
+- **A `some` variable can only start a chain.** `(is hamlet.holder p)` cannot
+  be compared and reports `n/a`; use `(defined hamlet.holder)`.
 - **Forms are per file.** A `.claims` file using `=` or `all` needs its own
   `(load "stdlib.writ")`.
-- **`is` is strict, `=` is vacuous** on an empty slot.
+- **`is` is strict, `=` is vacuous** on an empty *slot*.
 - **Name your transitions**, or reports have nothing to print.
 - **`writ query` reads `MODEL.claims` by default**; `--claims FILE` overrides
   it and is required with `--stdin`.
-- **Slots need exactly one entity**: `(person ana ben (member-of north))` is an
-  error.
-- **All of an entity's slots go in one clause** (§7).
+- **A clause with *slots* names exactly one entity**: `(person ana ben (member-of north))`
+  is an error.
+- **All of an entity's *slots* go in one clause** (§7).
 
 ---
 
