@@ -1,53 +1,48 @@
-# ***Writ*** for AI assistants (MCP)
+# Using ***Writ*** from an AI assistant
 
-`writ-mcp` lets an AI assistant — Claude Code, Claude Desktop, Cursor, any
-MCP client — check rule-governed systems with ***Writ*** instead of reasoning about
-them in its head.
+Ask an AI assistant "can a payment ever be charged twice?" and it will usually
+answer confidently, and it may be wrong. With `writ-mcp`, the assistant writes
+your *rules* down as a ***Writ*** *model*, ***Writ*** checks every case, and the
+answer comes back with the steps that prove it. The assistant proposes;
+***Writ*** decides.
 
-## What it gives you
+It works with Claude Code, Claude Desktop, Cursor and any other client that
+speaks MCP (the protocol assistants use to call tools).
 
-Ask an assistant "can a case ever get stuck?" or "is this migration plan safe
-mid-rollout?" and it will usually answer confidently. With ***Writ*** it writes the
-rules down as a model, ***Writ*** explores **every** reachable situation, and the
-answer comes back as a verdict with the route that proves it. The assistant
-proposes; ***Writ*** decides. You get:
+## Why it helps
 
-- **answers you can check**: `holds` or `fails`, each with a concrete route —
-  not a plausible paragraph;
-- **"never" that means never**: ***Writ***'s models are finite by construction, so
-  "no situation breaks this rule" is a census, not a search that gave up;
-- **an assistant that cannot quietly cheat**. Asked to make a check pass, an
-  agent can weaken the model or the question instead of fixing the design.
-  ***Writ*** guards against both:
-  - **your questions are pinned** — the server reads `.claims` files from your
-    directory, whatever path the assistant passes;
-  - **every check reports what the last edit LOST**, including a question made
-    unanswerable (`n/a`) by deleting what it asked about;
-  - **every answer is certified** by `writ-cert`, a checker proved sound in
-    Lean ([certificates.md](certificates.md)).
+- **Answers you can check.** Every question comes back `holds` or `fails`,
+  with the steps that show it, not a convincing paragraph.
+- ***Never* means never.** ***Writ*** checks every reachable *state*, so "this
+  can't happen" is a proof, not a guess.
+- **The assistant can't fake a pass.** Asked to make a check pass, an
+  assistant may quietly weaken the *model* or your questions instead of fixing
+  the design. ***Writ*** catches both:
+  - **your questions stay yours**: they can be kept where the assistant can't
+    edit them (see [Keep your questions safe](#keep-your-questions-safe));
+  - **every check says what the last change LOST**;
+  - **every answer is checked twice**, the second time by an independent
+    checker ([certificates.md](certificates.md)).
 
-Here is the second guard at work. The assistant checks the oversight model,
-then "simplifies" it by repealing one power. The second reply ends:
+Here is the second safeguard at work. The assistant checks the
+[river puzzle](examples/river), then "simplifies" it by deleting the move that
+brings the goat back. The next check ends:
 
 ```
-fails  accountability
-  "the docket can always still conclude"
-  stuck at: #1 (watchdog.independence=captured prosecutions.independence=independent docket.stage=open docket.judge=∅)
-  witness:  1. capture-watchdog   → #1   watchdog.independence: independent → captured
+fails  solvable
+  "everything can reach the right bank intact"
 …
-revision: against the previous model checked with oversight.claims — a guarantee was LOST
-equations:   same-agency          preserved
-properties:  conviction-possible  preserved
-             accountability       LOST      witness: 1. capture-watchdog
+revision: against the previous model checked with river.claims — a guarantee was LOST
+properties:  solvable  LOST
 certified: every answer re-derived from the model (writ-cert)
 ```
 
-The edit cost a guarantee, and the reply says which one and how — so the
-assistant cannot present it as done.
+The edit made the puzzle impossible, and the reply says so. The assistant
+can't present it as done.
 
 ## Install
 
-**Claude Code** — install the plugin. It brings the server and a skill that
+**Claude Code.** Install the plugin. It brings the server, and a skill that
 tells Claude when ***Writ*** is the right tool. It needs only Docker:
 
 ```
@@ -55,11 +50,12 @@ tells Claude when ***Writ*** is the right tool. It needs only Docker:
 /plugin install writ@writ
 ```
 
-The first call pulls `ghcr.io/writ-lang/writ` (pinned to the plugin's version).
-Your working directory is mounted read-only, so models must live inside it. To
-use a ***Writ*** installed on your machine instead of Docker, set `WRIT_MCP_NATIVE=1`.
+The first check downloads the ***Writ*** image. The assistant can read only the
+folder you started Claude Code in, so keep your *models* inside it. To use a
+***Writ*** installed on your machine instead of Docker, set
+`WRIT_MCP_NATIVE=1`.
 
-**Any other MCP client, with *Writ* installed** (release tarball or
+**Another client, with *Writ* installed** (from a release tarball or
 `make install-writ`):
 
 ```json
@@ -67,83 +63,108 @@ use a ***Writ*** installed on your machine instead of Docker, set `WRIT_MCP_NATI
     "args": ["--root", "/path/to/project"] } } }
 ```
 
-`--root` (or `WRIT_MCP_ROOT`) is the directory relative `model`, `claims` and
-`rules` paths resolve against. Without it they resolve against wherever the
-client started the server; Claude Desktop through WSL starts it in
-`C:\Windows\System32`. The server writes nothing there either way: it reads
-models, and its only files are temporary ones.
+`--root` is the folder that file names like `shop.writ` are looked up in.
+Without it they are looked up wherever the client started the server: Claude
+Desktop through WSL, for example, starts it in `C:\Windows\System32`. The
+server never writes to your project.
 
-**Any other MCP client, with only Docker:**
+**Another client, with only Docker:**
 
 ```json
 { "mcpServers": { "writ": {
     "command": "docker",
     "args": ["run", "--rm", "-i", "-v", "/path/to/project:/path/to/project:ro",
              "-w", "/path/to/project", "--entrypoint", "writ-mcp",
-             "ghcr.io/writ-lang/writ:0.3.0"] } } }
+             "ghcr.io/writ-lang/writ:0.4.0"] } } }
 ```
 
-## Pin your questions
+## Keep your questions safe
 
-Put your `.claims` files in a directory the assistant does not edit, and point
-the server at it:
+Your questions live in `.claims` files. Put them in a folder the assistant
+doesn't edit, and tell the server where it is:
 
-- **Claude Code plugin**: set `WRIT_CLAIMS_DIR=/path/to/questions` in the
-  environment you start Claude Code from.
-- **Other clients**: add `"args": ["--claims-dir", "/path/to/questions"]`.
+- **Claude Code plugin**: set `WRIT_CLAIMS_DIR=/path/to/questions` before you
+  start Claude Code.
+- **Other clients**: add `"--claims-dir", "/path/to/questions"` to `args`.
 
-Every check then reads `<basename>.claims` from that directory, and says so:
-`claims: /path/to/questions/river.claims   (pinned)`. The model is the
-assistant's to change; the questions stay yours.
+Every check then reads its questions from that folder, whatever the assistant
+asks for, and says so: `claims: /path/to/questions/river.claims   (pinned)`.
+The *model* is the assistant's to change; the questions stay yours.
 
 ## Using it
 
 Describe the system and the question in plain words, and say you want it
-checked with writ. The assistant writes the model and claims, calls the tools,
-and revises the model until your questions hold — or shows you why they cannot.
-It needs no ***Writ*** documentation from you: the server teaches the language itself
-(below).
+checked with ***Writ***. The assistant writes the *model* and the questions,
+checks them, and revises the *model* until your questions hold, or shows you
+why they can't. You don't need to teach it the language: the server does that
+itself.
 
-| Tool | Arguments | Answers |
-|---|---|---|
-| `writ_guide` | `items` | the language, by topic: syntax, semantics, idioms, worked examples, every error code |
-| `writ_validate` | `model`, `claims`, `rules` | parse and type-check only, instantly; what the sources declare, or coded errors |
-| `writ_check` | `model`, `claims` | every property `holds` / `fails` with a route; laws, gaps, dead ends; what the edit **LOST**; `certified` |
-| `writ_show` | `model`, `at` | what a situation is — the one a witness names by `#N` |
-| `writ_compare` | `old_model`, `new_model`, `claims` | which guarantees an edit kept, lost and gained |
-| `writ_query` | `model`, `claims`, `name`, `at` | a named query's matching rows |
-| `writ_derive` | `model`, `rules`, `relation`, `why` | a relation from a `.rules` file, or its derivation tree |
+When you read a reply, start at the end:
 
-Every file argument is a path **or** inline text: `model_source`,
-`claims_source`, `rules_source` (and `old_model_source`, `new_model_source`),
-at most 256 KB each, so an assistant in a chat app that cannot write to your
-disk can still author. Give inline models a `model_name` to keep revision
-history per name (for as long as the server runs); errors cite the source
-as `inline:NAME.writ`, a name no `(load …)` can reach. An inline model's own
-`(load …)` is looked up as a path model's is: the server's working directory
-first, then the library path. Under
-`--claims-dir`, inline claims are refused.
+- **`LOST`** means the last change gave up something that used to hold.
+- **`n/a`** means a question can no longer be answered, usually because what
+  it asked about was deleted. Treat it as a failure.
+- **`NOT CERTIFIED`** means ***Writ***'s second check disagreed with the first.
+  That is a bug in ***Writ***: please report it.
 
-Every tool takes `json: true` for the same answer as one JSON object
+## When it doesn't work
+
+- **"could not pull", or no Docker**: install Docker, or install ***Writ***
+  and set `WRIT_MCP_NATIVE=1`.
+- **A model "not found"** with the plugin: it is outside the folder Claude
+  Code started in, which is all the plugin can see.
+- **`not certified: writ-cert is not installed`**: a ***Writ*** built from
+  source without its second checker. The answers stand, but nothing re-checks
+  them. The Docker image and release tarballs include it.
+
+---
+
+## Reference
+
+For setting up other clients, and for anyone building on the server.
+
+### The tools
+
+| Tool | What it does |
+|---|---|
+| `writ_guide` | teaches the language, by topic: syntax, meaning, idioms, worked examples, every error |
+| `writ_validate` | checks that files are well-formed, instantly, without exploring any *states* |
+| `writ_check` | answers every question `holds` / `fails` with its *route*; *laws*, *gaps*, *dead ends*; what the last change **LOST** |
+| `writ_show` | shows one *state*, the one a *route* names as `#N` |
+| `writ_compare` | which guarantees a change kept, lost and gained |
+| `writ_query` | the rows a named query matches |
+| `writ_derive` | a relation from a `.rules` file, or how it was derived |
+
+**Files or text.** Every file argument (`model`, `claims`, `rules`,
+`old_model`, `new_model`) can instead be given as text: `model_source`,
+`claims_source` and so on, up to 256 KB each. An assistant in a chat app that
+can't write to your disk can still work this way. Give text models a
+`model_name` so the server keeps their history (while it runs); errors then
+cite them as `inline:NAME.writ`. A `(load …)` inside one is looked up in the
+server's folder first, then the library path. With `--claims-dir`, questions
+given as text are refused.
+
+**JSON.** Every tool takes `json: true` for the same answer as one JSON object
 ([json.md](json.md)).
 
-### How an assistant learns the language
+### How the assistant learns the language
 
-- **`instructions`** on initialize: what ***Writ*** is, the workflow
-  (`writ_validate` → `writ_check` → `writ_show` → `writ_compare`), and that
-  `n/a` is a failure. Some clients drop these, so nothing depends on them.
-- **`writ_guide`**: topics `index`, `syntax.model`, `syntax.claims`,
+- On connecting, the server sends **instructions**: what ***Writ*** is, the
+  order to use the tools in (`writ_validate`, `writ_check`, `writ_show`,
+  `writ_compare`), and that `n/a` is a failure. Some clients ignore these, so
+  nothing depends on them.
+- **`writ_guide`** has the topics `index`, `syntax.model`, `syntax.claims`,
   `syntax.rules`, `semantics`, `idioms`, five worked examples
   (`examples.mutex`, `.webhooks`, `.consumer`, `.commit`, `.handoff`, each
-  with the failing check, the fix and the compare), and `errors.<code>`. The
-  same topics are MCP resources, `writ://guide/<topic>`, and the prompt
-  `writ_model_system` walks a description through the workflow. The topics
-  live in `tooling/mcp/guide/` and are compiled into the server; a test re-runs
-  every example and fails if its output drifts.
-- **`writ_check`'s description** carries one complete model and claims, so a
-  client sees working syntax before it calls anything.
+  with the failing check, the fix and the compare) and `errors.<code>`. The
+  same topics are MCP resources (`writ://guide/<topic>`), and the prompt
+  `writ_model_system` walks a description through the steps. The topics live
+  in `tooling/mcp/guide/`; a test re-runs every example and fails if its
+  output changes.
+- **`writ_check`'s description** includes one complete working model, so a
+  client sees real syntax before calling anything.
 
-### Errors and limits
+### Errors
 
 A failed call answers with one block per file in error:
 
@@ -157,39 +178,27 @@ error E_UNKNOWN_VALUE in model at inline:shop.writ:8:60
   see:      writ_guide errors.E_UNKNOWN_VALUE
 ```
 
-With `json: true` the same fields come as objects. `fix` is the corrected line
-when the mistake is a misspelt name. A misspelt name in claims, which `writ_check`
-would answer `n/a`, is an error in `writ_validate`, and `writ_check` adds a
-`why n/a` line naming it.
+- `fix` is the corrected line, given when the mistake is a misspelt name.
+- A misspelt name in the questions is an error in `writ_validate`. In
+  `writ_check` it would make the question `n/a`, and a `why n/a` line names it.
+- `writ_validate` reports up to 20 errors per file, one per top-level form. A
+  syntax error, or one in the schema or instance, stops it there. While the
+  *model* has errors, the questions and rules aren't read, and a note
+  (`E_NOT_CHECKED`) says so.
+- A file argument that names no file gives `E_FILE_NOT_FOUND`, with the path
+  it looked at. `E_LOAD` is for a `(load …)` that fails.
 
-`writ_validate` reports every error it can find in a file, one per top-level
-form, up to 20. While the model has errors, the claims and rules are not read
-(they are typed against it), and a `note E_NOT_CHECKED` says so: after a name or type error it leaves that form out and reads
-the file again. A syntax error, or one in the schema or instance, stops there.
-A path argument that names no file is `E_FILE_NOT_FOUND`, with the path it
-resolved to; `E_LOAD` is kept for a `(load …)` form.
+### Limits
 
-The server answers `initialize` with the client's protocol version when it
-speaks it (2024-11-05, 2025-03-26, 2025-06-18), else the newest. `instructions`
-arrived in 2025-03-26, so a client held to 2024-11-05 may not show them; the
-`writ_guide` description carries the workflow for such clients.
+A check stops at `max_situations` *states* (default 200 000, at most
+2 000 000) or `timeout_ms` of CPU time (default 60 000, at most 600 000).
+Then the answer is `E_STATE_LIMIT`. It says how many *states* were explored,
+how many there could be, which questions are left undecided, and which values
+grew the most: the ones to cut down.
 
-The search stops at `max_situations` (default 200 000, at most 2 000 000) or
-`timeout_ms` of CPU time (default 60 000, at most 600 000). Then the answer is
-`E_STATE_LIMIT`: how many situations were explored, the bound (the product of
-every mutable cell's domain), each property marked undecided, and the cells
-that took the most values, the ones to shrink.
+### Protocol versions
 
-Read a reply's last lines first. `NOT CERTIFIED` means ***Writ*** itself got
-something wrong — report it rather than work around it. A `LOST` guarantee or
-an `n/a` property is a failure, even when everything else holds.
-
-## When it does not work
-
-- **"could not pull" / no Docker**: install Docker, or install ***Writ*** and set
-  `WRIT_MCP_NATIVE=1`.
-- **A model "not found"** with the plugin: it is outside the directory Claude
-  Code started in, which is all the container can see.
-- **`not certified: writ-cert is not installed`**: a source-built ***Writ*** without
-  `writ-cert`; the answers stand but are not re-derived. The image and release
-  tarballs include it.
+The server speaks MCP versions 2024-11-05, 2025-03-26 and 2025-06-18, and
+answers in the client's version when it can, else the newest. Instructions on
+connect arrived in 2025-03-26, so an older client may not show them;
+`writ_guide`'s description carries the same steps for those.
