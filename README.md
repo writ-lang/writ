@@ -60,7 +60,8 @@ The *model* says what exists, where it starts, and which *moves* are allowed:
 
 ```lisp
 ;; river.writ
-;; A model has four parts: what exists, where it starts, its rules, and its moves.
+;; A model has five parts: what exists, where it starts, its rules, the kinds
+;; of move, and the moves themselves.
 
 ;; ── 1. What exists ──────────────────────────────────────────────────────────
 ;; Two banks, and things that are each on one of them.
@@ -94,10 +95,11 @@ The *model* says what exists, where it starts, and which *moves* are allowed:
   (not (or (alone wolf goat left)    (alone wolf goat right)
            (alone goat cabbage left) (alone goat cabbage right))))
 
-;; ── 4. The moves ────────────────────────────────────────────────────────────
+;; ── 4. Kinds of move ────────────────────────────────────────────────────────
 ;; A `transition` is a rule for one step: `when` says in which states the step
 ;; is allowed, and `do` says what it changes. You never list the states:
 ;; Writ applies the rule to every state where `when` holds.
+;;
 ;; Two kinds of move, written once as templates:
 ;;   `cross`: when it is safe, the farmer crosses alone;
 ;;   `take`:  when it is safe, he takes one thing with him.
@@ -111,6 +113,7 @@ The *model* says what exists, where it starts, and which *moves* are allowed:
     (when (and safe (is farmer.at FROM) (is X.at FROM)))
     (do (set farmer.at TO) (set X.at TO))))
 
+;; ── 5. The moves ────────────────────────────────────────────────────────────
 ;; The eight actual moves, made from the two templates.
 (cross go-alone   left right)         (cross back-alone   right left)
 (take  go-wolf    wolf left right)    (take  back-wolf    wolf right left)
