@@ -60,28 +60,46 @@ The *model* says what exists, where it starts, and which *moves* are allowed:
 
 ```lisp
 ;; river.writ
-(schema river                         ; what exists
-  (type bank (left right))
-  (type thing (arrow at (to bank))))  ; every thing is on a bank
+;; A model has four parts: what exists, where it starts, its rules, and its moves.
 
-(instance start river                 ; everything starts on the left
+;; ── 1. What exists ──────────────────────────────────────────────────────────
+;; Two banks, and things that are each on one of them.
+(schema river
+  (type bank (left right))
+  (type thing (arrow at (to bank))))
+
+;; ── 2. Where it starts ──────────────────────────────────────────────────────
+;; One arrangement of the things: here, everyone on the left bank.
+(instance everyone-left river
   (thing farmer (at left))
   (thing wolf (at left))
   (thing goat (at left))
   (thing cabbage (at left)))
 
+;; Not commands, just labels: this model's world is `river`,
+;; and its first arrangement is `everyone-left`.
 (use river)
-(initial start)
+(initial everyone-left)
 
-;; Safe: the goat is never left with the wolf or the cabbage, without the farmer.
+;; ── 3. Rules, as named conditions ───────────────────────────────────────────
+;; A `form` gives a name to a piece of text, so it can be used by name below.
+;; It adds nothing new; it only saves writing the same thing many times.
+
+;; `alone`: A and B are on the same bank, and the farmer is not.
 (form (alone A B BANK)
   (and (is A.at BANK) (is B.at BANK) (not (is farmer.at BANK))))
+
+;; `safe`: the goat is not alone with the wolf, or with the cabbage.
 (form safe
   (not (or (alone wolf goat left)    (alone wolf goat right)
            (alone goat cabbage left) (alone goat cabbage right))))
 
-;; When everything is safe, the farmer crosses alone or takes one thing with him.
-;; Once it is not safe, it is too late: nobody moves.
+;; ── 4. The moves ────────────────────────────────────────────────────────────
+;; A move (`transition`) is a condition (`when`) and a change (`do`).
+;; Two kinds of move, written once as templates:
+;;   `cross`: when it is safe, the farmer crosses alone;
+;;   `take`:  when it is safe, he takes one thing with him.
+;; Once it is not safe, it is too late: no move is allowed.
 (form (cross NAME FROM TO)
   (transition NAME
     (when (and safe (is farmer.at FROM)))
@@ -91,10 +109,11 @@ The *model* says what exists, where it starts, and which *moves* are allowed:
     (when (and safe (is farmer.at FROM) (is X.at FROM)))
     (do (set farmer.at TO) (set X.at TO))))
 
-(cross go-alone   left right)    (cross back-alone   right left)
-(take  go-wolf    wolf left right)    (take back-wolf    wolf right left)
-(take  go-goat    goat left right)    (take back-goat    goat right left)
-(take  go-cabbage cabbage left right) (take back-cabbage cabbage right left)
+;; The eight actual moves, made from the two templates.
+(cross go-alone   left right)         (cross back-alone   right left)
+(take  go-wolf    wolf left right)    (take  back-wolf    wolf right left)
+(take  go-goat    goat left right)    (take  back-goat    goat right left)
+(take  go-cabbage cabbage left right) (take  back-cabbage cabbage right left)
 ```
 
 The questions live in their own file:
