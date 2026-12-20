@@ -60,23 +60,23 @@ The vocabulary of the river world goes in a *library*, so other puzzles can
 reuse it:
 
 <a href="docs/examples/river/river.lib.writ"><picture>
-  <source media="(prefers-color-scheme: dark)" srcset="docs/images/readme/river.lib-dark.png">
-  <img src="docs/images/readme/river.lib-light.png" width="682" alt="river.lib.writ: the schema (banks, and things on a bank), the named conditions alone and safe, and the move templates cross and take">
+  <source media="(prefers-color-scheme: dark)" srcset="docs/images/readme/river.lib-dark.svg">
+  <img src="docs/images/readme/river.lib-light.svg" width="704" alt="river.lib.writ: the schema (banks, and things on a bank), the named conditions alone and safe, and the move templates cross and take">
 </picture></a>
 
 The *model* loads the library, then says where everything starts and which
 *moves* are allowed:
 
 <a href="docs/examples/river/river.writ"><picture>
-  <source media="(prefers-color-scheme: dark)" srcset="docs/images/readme/river-dark.png">
-  <img src="docs/images/readme/river-light.png" width="682" alt="river.writ: loads the library, starts with everyone on the left bank, and lists the eight moves">
+  <source media="(prefers-color-scheme: dark)" srcset="docs/images/readme/river-dark.svg">
+  <img src="docs/images/readme/river-light.svg" width="704" alt="river.writ: loads the library, starts with everyone on the left bank, and lists the eight moves">
 </picture></a>
 
 The questions live in their own file:
 
 <a href="docs/examples/river/river.claims"><picture>
-  <source media="(prefers-color-scheme: dark)" srcset="docs/images/readme/river.claims-dark.png">
-  <img src="docs/images/readme/river.claims-light.png" width="642" alt="river.claims: two questions, solvable (everything can reach the right bank) and no-blunders (from everywhere, success is still reachable)">
+  <source media="(prefers-color-scheme: dark)" srcset="docs/images/readme/river.claims-dark.svg">
+  <img src="docs/images/readme/river.claims-light.svg" width="662" alt="river.claims: two questions, solvable (everything can reach the right bank) and no-blunders (from everywhere, success is still reachable)">
 </picture></a>
 
 ```console

@@ -1,10 +1,9 @@
 {
   "name": "render-code-images",
   "private": true,
-  "description": "Render .writ files as syntax-highlighted PNGs for the README",
+  "description": "Render .writ files as syntax-highlighted SVGs for the README",
   "type": "module",
   "dependencies": {
-    "playwright-core": "^1.57.0",
     "shiki": "^3.0.0"
   }
 }

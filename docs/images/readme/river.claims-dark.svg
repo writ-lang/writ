@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="662" height="284" viewBox="0 0 662 284" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'DejaVu Sans Mono', 'Liberation Mono', monospace" font-size="14">
+  <rect x="0.5" y="0.5" width="661" height="283" rx="8" fill="#24292e" stroke="#30363d"/>
+  <text y="30.7" xml:space="preserve"><tspan x="20.0" fill="#6A737D">;; river.claims</tspan></text>
+  <text y="51.7" xml:space="preserve"><tspan x="20.0" fill="#6A737D">;; The questions, kept apart from the model: asking them cannot change it.</tspan></text>
+  <text y="93.7" xml:space="preserve"><tspan x="20.0" fill="#E1E4E8">(</tspan><tspan x="28.4" fill="#F97583">property</tspan><tspan x="95.6" fill="#E1E4E8"> solvable</tspan></text>
+  <text y="114.7" xml:space="preserve"><tspan x="36.8" fill="#9ECBFF">"everything can reach the right bank intact"</tspan></text>
+  <text y="135.7" xml:space="preserve"><tspan x="20.0" fill="#E1E4E8">  (</tspan><tspan x="45.2" fill="#F97583">possible</tspan><tspan x="112.4" fill="#E1E4E8"> (</tspan><tspan x="129.2" fill="#79B8FF">and</tspan><tspan x="154.4" fill="#E1E4E8"> (</tspan><tspan x="171.2" fill="#79B8FF">is</tspan><tspan x="188.0" fill="#E1E4E8"> farmer.at right) (</tspan><tspan x="347.6" fill="#79B8FF">is</tspan><tspan x="364.4" fill="#E1E4E8"> wolf.at right)</tspan></text>
+  <text y="156.7" xml:space="preserve"><tspan x="20.0" fill="#E1E4E8">                 (</tspan><tspan x="171.2" fill="#79B8FF">is</tspan><tspan x="188.0" fill="#E1E4E8"> goat.at right)   (</tspan><tspan x="347.6" fill="#79B8FF">is</tspan><tspan x="364.4" fill="#E1E4E8"> cabbage.at right))))</tspan></text>
+  <text y="198.7" xml:space="preserve"><tspan x="20.0" fill="#E1E4E8">(</tspan><tspan x="28.4" fill="#F97583">property</tspan><tspan x="95.6" fill="#E1E4E8"> no-blunders</tspan></text>
+  <text y="219.7" xml:space="preserve"><tspan x="36.8" fill="#9ECBFF">"from every reachable arrangement, the crossing can still succeed"</tspan></text>
+  <text y="240.7" xml:space="preserve"><tspan x="20.0" fill="#E1E4E8">  (</tspan><tspan x="45.2" fill="#F97583">live</tspan><tspan x="78.8" fill="#E1E4E8"> (</tspan><tspan x="95.6" fill="#79B8FF">and</tspan><tspan x="120.8" fill="#E1E4E8"> (</tspan><tspan x="137.6" fill="#79B8FF">is</tspan><tspan x="154.4" fill="#E1E4E8"> farmer.at right) (</tspan><tspan x="314.0" fill="#79B8FF">is</tspan><tspan x="330.8" fill="#E1E4E8"> wolf.at right)</tspan></text>
+  <text y="261.7" xml:space="preserve"><tspan x="20.0" fill="#E1E4E8">             (</tspan><tspan x="137.6" fill="#79B8FF">is</tspan><tspan x="154.4" fill="#E1E4E8"> goat.at right)   (</tspan><tspan x="314.0" fill="#79B8FF">is</tspan><tspan x="330.8" fill="#E1E4E8"> cabbage.at right))))</tspan></text>
+</svg>

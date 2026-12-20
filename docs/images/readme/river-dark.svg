@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="704" height="641" viewBox="0 0 704 641" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'DejaVu Sans Mono', 'Liberation Mono', monospace" font-size="14">
+  <rect x="0.5" y="0.5" width="703" height="640" rx="8" fill="#24292e" stroke="#30363d"/>
+  <text y="30.7" xml:space="preserve"><tspan x="20.0" fill="#6A737D">;; river.writ</tspan></text>
+  <text y="51.7" xml:space="preserve"><tspan x="20.0" fill="#6A737D">;; One puzzle, built from the library: who is there, where they start,</tspan></text>
+  <text y="72.7" xml:space="preserve"><tspan x="20.0" fill="#6A737D">;; and which moves are allowed.</tspan></text>
+  <text y="93.7" xml:space="preserve"><tspan x="20.0" fill="#E1E4E8">(</tspan><tspan x="28.4" fill="#F97583">load</tspan><tspan x="70.4" fill="#9ECBFF">"river.lib.writ"</tspan><tspan x="204.8" fill="#E1E4E8">)</tspan></text>
+  <text y="135.7" xml:space="preserve"><tspan x="20.0" fill="#6A737D">;; ── Where it starts ─────────────────────────────────────────────────────────</tspan></text>
+  <text y="156.7" xml:space="preserve"><tspan x="20.0" fill="#6A737D">;; One arrangement of the things: here, everyone on the left bank.</tspan></text>
+  <text y="177.7" xml:space="preserve"><tspan x="20.0" fill="#E1E4E8">(</tspan><tspan x="28.4" fill="#F97583">instance</tspan><tspan x="95.6" fill="#E1E4E8"> everyone-left river</tspan></text>
+  <text y="198.7" xml:space="preserve"><tspan x="20.0" fill="#E1E4E8">  (thing farmer (at left))</tspan></text>
+  <text y="219.7" xml:space="preserve"><tspan x="20.0" fill="#E1E4E8">  (thing wolf (at left))</tspan></text>
+  <text y="240.7" xml:space="preserve"><tspan x="20.0" fill="#E1E4E8">  (thing goat (at left))</tspan></text>
+  <text y="261.7" xml:space="preserve"><tspan x="20.0" fill="#E1E4E8">  (thing cabbage (at left)))</tspan></text>
+  <text y="303.7" xml:space="preserve"><tspan x="20.0" fill="#6A737D">;; Not commands, just labels: this model's world is `river`,</tspan></text>
+  <text y="324.7" xml:space="preserve"><tspan x="20.0" fill="#6A737D">;; and its first arrangement is `everyone-left`.</tspan></text>
+  <text y="345.7" xml:space="preserve"><tspan x="20.0" fill="#E1E4E8">(</tspan><tspan x="28.4" fill="#F97583">use</tspan><tspan x="53.6" fill="#E1E4E8"> river)</tspan></text>
+  <text y="366.7" xml:space="preserve"><tspan x="20.0" fill="#E1E4E8">(</tspan><tspan x="28.4" fill="#F97583">initial</tspan><tspan x="87.2" fill="#E1E4E8"> everyone-left)</tspan></text>
+  <text y="408.7" xml:space="preserve"><tspan x="20.0" fill="#6A737D">;; ── The moves ───────────────────────────────────────────────────────────────</tspan></text>
+  <text y="429.7" xml:space="preserve"><tspan x="20.0" fill="#6A737D">;; Every move the puzzle allows: the farmer goes over or comes back,</tspan></text>
+  <text y="450.7" xml:space="preserve"><tspan x="20.0" fill="#6A737D">;; alone or with the wolf, the goat or the cabbage.</tspan></text>
+  <text y="471.7" xml:space="preserve"><tspan x="20.0" fill="#E1E4E8">(cross go-alone             left  right)</tspan></text>
+  <text y="492.7" xml:space="preserve"><tspan x="20.0" fill="#E1E4E8">(cross back-alone           right left)</tspan></text>
+  <text y="513.7" xml:space="preserve"><tspan x="20.0" fill="#E1E4E8">(take  go-wolf      wolf    left  right)</tspan></text>
+  <text y="534.7" xml:space="preserve"><tspan x="20.0" fill="#E1E4E8">(take  back-wolf    wolf    right left)</tspan></text>
+  <text y="555.7" xml:space="preserve"><tspan x="20.0" fill="#E1E4E8">(take  go-goat      goat    left  right)</tspan></text>
+  <text y="576.7" xml:space="preserve"><tspan x="20.0" fill="#E1E4E8">(take  back-goat    goat    right left)</tspan></text>
+  <text y="597.7" xml:space="preserve"><tspan x="20.0" fill="#E1E4E8">(take  go-cabbage   cabbage left  right)</tspan></text>
+  <text y="618.7" xml:space="preserve"><tspan x="20.0" fill="#E1E4E8">(take  back-cabbage cabbage right left)</tspan></text>
+</svg>
