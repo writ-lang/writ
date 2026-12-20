@@ -73,22 +73,22 @@ The *model* says what exists, where it starts, and which *moves* are allowed:
 (use river)
 (initial start)
 
-;; Danger: the goat is left with the wolf or the cabbage, without the farmer.
+;; Safe: the goat is never left with the wolf or the cabbage, without the farmer.
 (form (alone A B BANK)
   (and (is A.at BANK) (is B.at BANK) (not (is farmer.at BANK))))
-(form danger
-  (or (alone wolf goat left)    (alone wolf goat right)
-      (alone goat cabbage left) (alone goat cabbage right)))
+(form safe
+  (not (or (alone wolf goat left)    (alone wolf goat right)
+           (alone goat cabbage left) (alone goat cabbage right))))
 
-;; The farmer crosses alone, or takes one thing with him.
-;; Once something is in danger, it is too late: nobody moves.
+;; When everything is safe, the farmer crosses alone or takes one thing with him.
+;; Once it is not safe, it is too late: nobody moves.
 (form (cross NAME FROM TO)
   (transition NAME
-    (when (and (not danger) (is farmer.at FROM)))
+    (when (and safe (is farmer.at FROM)))
     (do (set farmer.at TO))))
 (form (take NAME X FROM TO)
   (transition NAME
-    (when (and (not danger) (is farmer.at FROM) (is X.at FROM)))
+    (when (and safe (is farmer.at FROM) (is X.at FROM)))
     (do (set farmer.at TO) (set X.at TO))))
 
 (cross go-alone   left right)    (cross back-alone   right left)
