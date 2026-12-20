@@ -56,89 +56,65 @@ A farmer must ferry a wolf, a goat and a cabbage across a river. The boat
 holds the farmer and one passenger. Left alone, the wolf eats the goat and the
 goat eats the cabbage.
 
-The *model* says what exists, where it starts, and which *moves* are allowed:
+The vocabulary of the river world goes in a *library*, so other puzzles can
+reuse it:
 
-```lisp
-;; river.writ
-(schema river                              ; what exists
-  (type bank (left right))
-  (type traveler (arrow at (to bank)))
-  (type cargo    (arrow at (to bank) vacatable)))   ; eaten: on no bank
+<a href="docs/examples/river/river.lib.writ"><picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/images/readme/river.lib-dark.svg">
+  <img src="docs/images/readme/river.lib-light.svg" width="704" alt="river.lib.writ: the schema (banks, and things on a bank), the named conditions alone and safe, and the move templates cross and take">
+</picture></a>
 
-(instance start river                      ; where everything starts
-  (traveler farmer (at left))
-  (cargo wolf (at left)) (cargo goat (at left)) (cargo cabbage (at left)))
+The *model* loads the library, then says where everything starts and which
+*moves* are allowed:
 
-(use river)
-(initial start)
-
-(form safe                                 ; nobody is left alone with its prey
-  (not (or (and (is wolf.at left)  (is goat.at left)     (is farmer.at right))
-           (and (is wolf.at right) (is goat.at right)    (is farmer.at left))
-           (and (is goat.at left)  (is cabbage.at left)  (is farmer.at right))
-           (and (is goat.at right) (is cabbage.at right) (is farmer.at left)))))
-
-(form (row NAME FROM TO)                   ; the farmer crosses alone
-  (transition NAME (when (and safe (is farmer.at FROM))) (do (set farmer.at TO))))
-
-(form (ferry NAME C FROM TO)               ; ... or with one passenger
-  (transition NAME
-    (when (and safe (is farmer.at FROM) (is C.at FROM)))
-    (do (set farmer.at TO) (set C.at TO))))
-
-(form (eats NAME P Q BANK OTHER)           ; left alone, P eats Q
-  (transition NAME
-    (when (and (is P.at BANK) (is Q.at BANK) (is farmer.at OTHER)))
-    (do (vacate Q.at))))
-
-(row   cross-empty-LR left right)          (row   cross-empty-RL right left)
-(ferry cross-wolf-LR    wolf    left right) (ferry cross-wolf-RL    wolf    right left)
-(ferry cross-goat-LR    goat    left right) (ferry cross-goat-RL    goat    right left)
-(ferry cross-cabbage-LR cabbage left right) (ferry cross-cabbage-RL cabbage right left)
-(eats wolf-eats-goat-L    wolf goat    left right) (eats wolf-eats-goat-R    wolf goat    right left)
-(eats goat-eats-cabbage-L goat cabbage left right) (eats goat-eats-cabbage-R goat cabbage right left)
-```
+<a href="docs/examples/river/river.writ"><picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/images/readme/river-dark.svg">
+  <img src="docs/images/readme/river-light.svg" width="704" alt="river.writ: loads the library, starts with everyone on the left bank, and lists the eight moves">
+</picture></a>
 
 The questions live in their own file:
 
-```lisp
-;; river.claims
-(property solvable
-  "everything can reach the right bank intact"
-  (possible (and (is farmer.at right) (is wolf.at right)
-                 (is goat.at right)   (is cabbage.at right))))
-
-(property no-blunders
-  "from every reachable arrangement, the crossing can still succeed"
-  (live (and (is farmer.at right) (is wolf.at right)
-             (is goat.at right)   (is cabbage.at right))))
-```
+<a href="docs/examples/river/river.claims"><picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/images/readme/river.claims-dark.svg">
+  <img src="docs/images/readme/river.claims-light.svg" width="662" alt="river.claims: two questions, solvable (everything can reach the right bank) and no-blunders (from everywhere, success is still reachable)">
+</picture></a>
 
 ```console
 $ writ check river.writ --claims river.claims
-states: 36   edges: 76
-regime: reversible — 28 of 36 situations lie on cycles
+states: 16   edges: 30
+regime: reversible — 10 of 16 situations lie on cycles
 gaps: none
-dead ends: none
+dead ends: 6
+  #1   reached by: go-alone                                                                               (farmer.at=right wolf.at=left goat.at=left cabbage.at=left)
+  #2   reached by: go-wolf                                                                                (farmer.at=right wolf.at=right goat.at=left cabbage.at=left)
+  #4   reached by: go-cabbage                                                                             (farmer.at=right wolf.at=left goat.at=left cabbage.at=right)
+  #8   reached by: go-goat, back-alone, go-wolf, back-alone                                               (farmer.at=left wolf.at=right goat.at=right cabbage.at=left)
+  #10  reached by: go-goat, back-alone, go-cabbage, back-alone                                            (farmer.at=left wolf.at=left goat.at=right cabbage.at=right)
+  #15  reached by: go-goat, back-alone, go-wolf, back-goat, go-cabbage, back-alone, go-goat, back-alone   (farmer.at=left wolf.at=right goat.at=right cabbage.at=right)
 holds  solvable
   "everything can reach the right bank intact"
-  witness:  1. cross-goat-LR      → #3   farmer.at: left → right, goat.at: left → right
-            2. cross-empty-RL     → #8   farmer.at: right → left
-            3. cross-wolf-LR      → #14   farmer.at: left → right, wolf.at: left → right
-            4. cross-goat-RL      → #22   farmer.at: right → left, goat.at: right → left
-            5. cross-cabbage-LR   → #30   farmer.at: left → right, cabbage.at: left → right
-            6. cross-empty-RL     → #33   farmer.at: right → left
-            7. cross-goat-LR      → #34   farmer.at: left → right, goat.at: left → right
+  witness:  1. go-goat      → #3   farmer.at: left → right, goat.at: left → right
+            2. back-alone   → #5   farmer.at: right → left
+            3. go-wolf      → #6   farmer.at: left → right, wolf.at: left → right
+            4. back-goat    → #9   farmer.at: right → left, goat.at: right → left
+            5. go-cabbage   → #12   farmer.at: left → right, cabbage.at: left → right
+            6. back-alone   → #13   farmer.at: right → left
+            7. go-goat      → #14   farmer.at: left → right, goat.at: left → right
 fails  no-blunders
   "from every reachable arrangement, the crossing can still succeed"
   stuck at: #1 (farmer.at=right wolf.at=left goat.at=left cabbage.at=left)
-  witness:  1. cross-empty-LR   → #1   farmer.at: left → right
+  witness:  1. go-alone   → #1   farmer.at: left → right
 certified: every answer re-derived from the model (writ-cert)
 ```
 
-The crossing works, and ***Writ*** prints the steps. But one careless first
-*move* leaves the wolf with the goat, and from there the crossing can't be
-saved.
+The crossing works, and ***Writ*** prints the steps: the goat goes *back* on
+step 4. It also lists six *dead ends*, the arrangements where something gets
+eaten, and shows that one careless first *move* (the farmer crossing alone)
+already leads to one. You never wrote those 16 *states*; ***Writ*** found them
+from the *rules*.
+
+The three files are in [docs/examples/river](docs/examples/river): click an
+image to open its file, or run it yourself.
 
 **To write your own, start with [the tour](docs/tour.md).**
 
@@ -250,6 +226,11 @@ Plain OCaml and dune, standard library only. The engine is three layered
 libraries — data model, front end, interrogator — and only the three
 executables (`tooling/cli`, `tooling/lsp/bin`, `tooling/mcp/bin`) do I/O.
 Patches, the CLA and the release procedure: [CONTRIBUTING.md](CONTRIBUTING.md).
+
+The README's code images are rendered from
+[docs/examples/river](docs/examples/river) with the VS Code extension's
+grammar: [scripts/render-code-images](scripts/render-code-images/render.mjs).
+Re-render them when you change an example.
 
 Not yet built: schema dictionaries (kernel spec §16.4) and `writ solve`.
 

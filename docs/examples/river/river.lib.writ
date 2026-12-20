@@ -1,0 +1,40 @@
+;; river.lib.writ
+;; A library: the vocabulary of the river world, written once. Any model can
+;; `load` it, so many puzzles (a bigger boat, a fourth passenger) can share it.
+
+;; ── What exists ─────────────────────────────────────────────────────────────
+;; Two banks, and things that are each on one of them.
+(schema river
+  (type bank (left right))
+  (type thing (arrow at (to bank))))
+
+;; ── Rules, as named conditions ──────────────────────────────────────────────
+;; A `form` gives a name to a piece of text, so it can be used by name later.
+;; It adds nothing new; it only saves writing the same thing many times.
+
+;; `alone`: A and B are on the same bank, and the farmer is not.
+(form (alone A B BANK)
+  (and (is A.at BANK) (is B.at BANK) (not (is farmer.at BANK))))
+
+;; `safe`: the goat is not alone with the wolf, or with the cabbage.
+(form safe
+  (not (or (alone wolf goat left)    (alone wolf goat right)
+           (alone goat cabbage left) (alone goat cabbage right))))
+
+;; ── Kinds of move ───────────────────────────────────────────────────────────
+;; A `transition` is a rule for one step: `when` says in which states the step
+;; is allowed, and `do` says what it changes. You never list the states:
+;; Writ applies the rule to every state where `when` holds.
+;;
+;; Two kinds of move, written once as templates:
+;;   `cross`: when it is safe, the farmer crosses alone;
+;;   `take`:  when it is safe, he takes one thing with him.
+;; Once it is not safe, it is too late: no move is allowed.
+(form (cross NAME FROM TO)
+  (transition NAME
+    (when (and safe (is farmer.at FROM)))
+    (do (set farmer.at TO))))
+(form (take NAME X FROM TO)
+  (transition NAME
+    (when (and safe (is farmer.at FROM) (is X.at FROM)))
+    (do (set farmer.at TO) (set X.at TO))))

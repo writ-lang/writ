@@ -1,0 +1,29 @@
+;; river.writ
+;; One puzzle, built from the library: who is there, where they start,
+;; and which moves are allowed.
+(load "river.lib.writ")
+
+;; ── Where it starts ─────────────────────────────────────────────────────────
+;; One arrangement of the things: here, everyone on the left bank.
+(instance everyone-left river
+  (thing farmer (at left))
+  (thing wolf (at left))
+  (thing goat (at left))
+  (thing cabbage (at left)))
+
+;; Not commands, just labels: this model's world is `river`,
+;; and its first arrangement is `everyone-left`.
+(use river)
+(initial everyone-left)
+
+;; ── The moves ───────────────────────────────────────────────────────────────
+;; Every move the puzzle allows: the farmer goes over or comes back,
+;; alone or with the wolf, the goat or the cabbage.
+(cross go-alone             left  right)
+(cross back-alone           right left)
+(take  go-wolf      wolf    left  right)
+(take  back-wolf    wolf    right left)
+(take  go-goat      goat    left  right)
+(take  back-goat    goat    right left)
+(take  go-cabbage   cabbage left  right)
+(take  back-cabbage cabbage right left)
