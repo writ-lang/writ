@@ -1,5 +1,10 @@
 # Asks first-time contributors to sign CLA.md; signatures are stored on this
 # repository's `cla-signatures` branch, so GITHUB_TOKEN suffices.
+#
+# GitHub blocks `pull_request_target` on public repositories by default. The
+# policy "Allow the CLA check on pull requests" (Settings > Actions > Policies)
+# allows it for this file only; without it every run is a startup_failure.
+# Never check out or run a pull request's code here: the token can write.
 name: CLA
 
 on:
