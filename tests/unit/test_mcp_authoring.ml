@@ -714,11 +714,14 @@ let () =
         ("model_source", s spin);
         ("max_situations", Json.Int 2000000);
         ("timeout_ms", Json.Int 1);
+        ("claims_source", s "(property begins \"x\" (possible (is a.b queued)))");
       ]
   in
   if not (contains ~sub:"timeout" out) then print_string out;
   check "timeout: a long search stops at the clock"
-    (err && contains ~sub:"stopped at timeout" out)
+    (err && contains ~sub:"stopped at timeout" out);
+  check "timeout: keeps a verdict already reached"
+    (contains ~sub:"holds  begins" out)
 
 (* ── how an inevitable failure avoids F; long dead-end routes ──────────── *)
 
@@ -1000,8 +1003,12 @@ let () =
     (err && contains ~sub:"limit E_STATE_LIMIT" out);
   check "limit: says how far it got"
     (contains ~sub:"explored:  3 situations" out);
-  check "limit: names every property undecided"
-    (contains ~sub:"undecided: can-open, never-trapped, never-lost" out);
+  check "limit: a possible already reached holds, as a full check prints it"
+    (contains ~sub:"holds  can-open\n" out
+    && contains ~sub:"witness:  1. open" out);
+  check "limit: names every other property undecided"
+    (contains ~sub:"undecided: locked-means-held, never-trapped, never-lost ("
+       out);
   check "limit: ranks the cells driving growth" (contains ~sub:"d.at" out);
   check "limit: points at idioms" (contains ~sub:"writ_guide idioms" out);
   let _, js =
@@ -1019,6 +1026,85 @@ let () =
         | Some l -> Json.member "explored" l = Some (Json.Int 3)
         | None -> false)
     | Error _ -> false);
+  (* a, b, c, d in a line, stopped after three. *)
+  let line =
+    "(schema t (type at-t (a b c d)) (type x (arrow at (to at-t)))\n\
+    \  (equation not-b (not (is x.at b)))\n\
+    \  (equation not-d (not (is x.at d))))\n\
+     (instance i t (x o (at a)))\n\
+     (use t)\n\
+     (initial i)\n\
+     (transition ab (when (is o.at a)) (do (set o.at b)))\n\
+     (transition bc (when (is o.at b)) (do (set o.at c)))\n\
+     (transition cd (when (is o.at c)) (do (set o.at d)))"
+  in
+  let questions =
+    "(property no-b \"x\" (never (is o.at b)))\n\
+     (property no-d \"x\" (never (is o.at d)))\n\
+     (property at-a \"x\" (possible (is o.at a)))\n\
+     (property to-c \"x\" (possible (is o.at c)))\n\
+     (property ends \"x\" (live (is o.at d)))\n\
+     (property typo \"x\" (never (is oo.at b)))\n\
+     (property typo-live \"x\" (live (is oo.at b)))"
+  in
+  let ask ?max () =
+    [ ("model_source", s line); ("claims_source", s questions) ]
+    @ match max with Some n -> [ ("max_situations", Json.Int n) ] | None -> []
+  in
+  let json args =
+    let _, js = tool "writ_check" (("json", Json.Bool true) :: args) in
+    Result.value (Json_parse.parse js) ~default:Json.Null
+  in
+  let items key j =
+    match Json.member key j with Some (Json.List l) -> l | _ -> []
+  in
+  let named n l =
+    List.find_opt (fun j -> Json.member "name" j = Some (Json.String n)) l
+  in
+  let limit = Option.get (Json.member "limit" (json (ask ~max:3 ()))) in
+  let decided = Option.get (Json.member "decided" limit) in
+  let full = json (ask ()) in
+  List.iter
+    (fun n ->
+      let verdict = named n (items "properties" decided) in
+      check
+        ("limit: " ^ n ^ " is decided, as by the full check")
+        (verdict <> None && verdict = named n (items "properties" full)))
+    [ "no-b"; "at-a"; "to-c"; "typo"; "typo-live" ];
+  check "limit: a violated law is decided"
+    (named "not-b" (items "equations" decided)
+    = named "not-b" (items "equations" full));
+  check "limit: n/a says why" (List.length (items "why_na" decided) = 2);
+  check "limit: an unbroken law or never, and live, are open"
+    (items "undecided" limit
+    = List.map (fun n -> Json.String n) [ "not-d"; "no-d"; "ends" ]);
+  let _, out = tool "writ_check" (ask ~max:3 ()) in
+  List.iter
+    (fun sub -> check ("limit: prints " ^ sub) (contains ~sub out))
+    [
+      "equation not-b\n";
+      "fails  no-b\n";
+      "holds  at-a\n";
+      "n/a  typo\n";
+      "why n/a  typo: ";
+      "undecided: not-d, no-d, ends (";
+    ];
+  (* Compare does not look, and does not say it did. *)
+  let args =
+    [
+      ("old_model_source", s line);
+      ("new_model_source", s line);
+      ("claims_source", s questions);
+      ("max_situations", Json.Int 3);
+    ]
+  in
+  let _, out = tool "writ_compare" args in
+  check "limit: compare leaves every property open"
+    (contains ~sub:"undecided: no-b, no-d, at-a" out
+    && not (contains ~sub:"decided by" out));
+  let _, js = tool "writ_compare" (("json", Json.Bool true) :: args) in
+  check "limit: compare has no `decided`"
+    (contains ~sub:"E_STATE_LIMIT" js && not (contains ~sub:{|"decided"|} js));
   let err, _ =
     tool "writ_check"
       [ ("model_source", s model); ("max_situations", Json.Int 6) ]

@@ -72,65 +72,79 @@ let rec guard_ok (ctx : State.ctx) (env : (string * string) list)
       | None -> false
       | Some _ -> guard_ok ctx ((x, ty) :: env) g)
 
-(* The reachable state satisfying [pred] at the least BFS distance, if any. *)
+(* Why a property is n/a on this model, whatever its states: it names a cell,
+   type, value or fair move that does not exist. *)
+let inapplicable (ctx : State.ctx) (transitions : Model.transition list)
+    (prop : Claims.property) : string option =
+  if not (guard_ok ctx [] prop.formula) then
+    Some ("schema lacks structure named by " ^ prop.name)
+  else
+    match prop.modality with
+    | Claims.Inevitable fair ->
+        let known =
+          List.filter_map (fun (t : Model.transition) -> t.name) transitions
+        in
+        List.find_opt (fun m -> not (List.mem m known)) fair
+        |> Option.map (fun m -> "model has no move named " ^ m)
+    | _ -> None
+
+(* The reachable state satisfying [pred] at the least BFS distance, if any: the
+   first one, since [states] is in BFS order. *)
 let nearest (sp : Space.t) (pred : State.t -> bool) : State.t option =
-  let best = ref None in
-  Array.iter
-    (fun s ->
-      if pred s then
-        match !best with
-        | None -> best := Some s
-        | Some b ->
-            let ds = State.M.find s sp.dist and db = State.M.find b sp.dist in
-            if ds < db then best := Some s)
-    sp.states;
-  !best
+  Array.find_opt pred sp.states
 
 (* [within] narrows which situations the question is about (§17's fiber), not
    the dynamics: each of those must still reach F through any moves. *)
 let check ?(within : State.t -> bool = fun _ -> true) (sp : Space.t)
     (prop : Claims.property) : outcome =
   let ctx = sp.Space.ctx in
-  if not (guard_ok ctx [] prop.formula) then
-    Not_applicable ("schema lacks structure named by " ^ prop.name)
-  else
-    let sat s = Eval.guard_holds ctx s [] prop.formula in
-    let nearest sp pred = nearest sp (fun s -> within s && pred s) in
-    match prop.modality with
-    | Claims.Possible -> (
-        match nearest sp sat with
-        | Some s -> Holds (Space.shortest_path sp s)
-        | None -> Fails { route = []; stuck = None })
-    | Claims.Never -> (
-        match nearest sp sat with
-        | Some s -> Fails { route = Space.shortest_path sp s; stuck = None }
-        | None -> Holds [])
-    | Claims.Live -> (
-        let can = Space.bwd_reach sp sat in
-        let cannot s =
-          match State.M.find_opt s sp.index with
-          | Some i -> not can.(i)
-          | None -> false
-        in
-        match nearest sp cannot with
-        | None -> Holds []
-        | Some s -> Fails { route = Space.shortest_path sp s; stuck = Some s })
-    | Claims.Inevitable fair -> (
-        let known =
-          List.filter_map (fun (t : Model.transition) -> t.name) sp.transitions
-        in
-        match List.find_opt (fun m -> not (List.mem m known)) fair with
-        | Some m ->
-            (* A move that does not exist makes the question n/a. *)
-            Not_applicable ("model has no move named " ^ m)
-        | None -> (
-            let esc = Space.escapes_f ~fair sp sat in
-            let escapes s =
-              match State.M.find_opt s sp.index with
-              | Some i -> esc.(i)
-              | None -> false
-            in
-            match nearest sp escapes with
-            | None -> Holds []
-            | Some s ->
-                Fails { route = Space.shortest_path sp s; stuck = Some s }))
+  match inapplicable ctx sp.transitions prop with
+  | Some why -> Not_applicable why
+  | None -> (
+      let sat s = Eval.guard_holds ctx s [] prop.formula in
+      let nearest sp pred = nearest sp (fun s -> within s && pred s) in
+      match prop.modality with
+      | Claims.Possible -> (
+          match nearest sp sat with
+          | Some s -> Holds (Space.shortest_path sp s)
+          | None -> Fails { route = []; stuck = None })
+      | Claims.Never -> (
+          match nearest sp sat with
+          | Some s -> Fails { route = Space.shortest_path sp s; stuck = None }
+          | None -> Holds [])
+      | Claims.Live -> (
+          let can = Space.bwd_reach sp sat in
+          let cannot s =
+            match State.M.find_opt s sp.index with
+            | Some i -> not can.(i)
+            | None -> false
+          in
+          match nearest sp cannot with
+          | None -> Holds []
+          | Some s -> Fails { route = Space.shortest_path sp s; stuck = Some s }
+          )
+      | Claims.Inevitable fair -> (
+          let esc = Space.escapes_f ~fair sp sat in
+          let escapes s =
+            match State.M.find_opt s sp.index with
+            | Some i -> esc.(i)
+            | None -> false
+          in
+          match nearest sp escapes with
+          | None -> Holds []
+          | Some s -> Fails { route = Space.shortest_path sp s; stuck = Some s }
+          ))
+
+(* What a cut-off search already settles, exactly as the full one would: a
+   property that is n/a, a [never] that fails, a [possible] that holds. The
+   states not listed could still change anything else. *)
+let settled (partial : Space.t) (prop : Claims.property) : outcome option =
+  match inapplicable partial.ctx partial.transitions prop with
+  | Some why -> Some (Not_applicable why)
+  | None -> (
+      match prop.modality with
+      | Claims.Never -> (
+          match check partial prop with Fails _ as o -> Some o | _ -> None)
+      | Claims.Possible -> (
+          match check partial prop with Holds _ as o -> Some o | _ -> None)
+      | Claims.Live | Claims.Inevitable _ -> None)

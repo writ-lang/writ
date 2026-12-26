@@ -405,29 +405,16 @@ let report ?budget ?max (t : t) (claims : Claims.t option) : report =
   let props = match claims with Some c -> c.Claims.props | None -> [] in
   (* What a property comes to before any search, or the question it asks. *)
   let ready (p : Claims.property) =
-    let known =
-      List.filter_map (fun (tr : Model.transition) -> tr.Model.name)
-    in
-    let missing =
-      match p.Claims.modality with
-      | Claims.Inevitable fair ->
-          let known = known t.model.Model.transitions in
-          List.find_opt (fun m -> not (List.mem m known)) fair
-      | _ -> None
-    in
-    if not (Checker.guard_ok t.ctx [] p.Claims.formula) then
-      Error
-        (Not_applicable ("schema lacks structure named by " ^ p.Claims.name))
-    else
-      match (missing, p.Claims.modality) with
-      | Some m, _ -> Error (Not_applicable ("model has no move named " ^ m))
-      | None, (Claims.Never | Claims.Possible) ->
-          Ok (formula t p.Claims.formula)
-      | None, Claims.Live ->
-          Error (Unknown "`live` is not answered past the state limit yet")
-      | None, Claims.Inevitable _ ->
-          Error
-            (Unknown "`inevitable` is not answered past the state limit yet")
+    match Checker.inapplicable t.ctx t.model.Model.transitions p with
+    | Some why -> Error (Not_applicable why)
+    | None -> (
+        match p.Claims.modality with
+        | Claims.Never | Claims.Possible -> Ok (formula t p.Claims.formula)
+        | Claims.Live ->
+            Error (Unknown "`live` is not answered past the state limit yet")
+        | Claims.Inevitable _ ->
+            Error
+              (Unknown "`inevitable` is not answered past the state limit yet"))
   in
   let ready = List.map (fun p -> (p, ready p)) props in
   let answers =

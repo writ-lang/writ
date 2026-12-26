@@ -3,6 +3,14 @@
 Versions follow `dune-project`: what opam publishes, `writ --version` prints and
 `make release` names the tarball with.
 
+## Unreleased
+
+**A stopped `writ_check` keeps what it found.** When `max_situations` or
+`timeout_ms` cuts the search short, the `E_STATE_LIMIT` answer now gives, under
+`decided`, every verdict already reached: a `never` that fails, a `possible` that
+holds, a violated law, an n/a. They read as in a finished check, witness and all.
+It used to call every property undecided. Laws still open are now listed too.
+
 ## 0.5.0 — 2026-12-26
 
 **Models too large to list still get answers.** `writ check` and `writ_check`

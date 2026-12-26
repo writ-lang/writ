@@ -126,33 +126,33 @@ let law_origin (sp : Space.t) (name : string) : string option =
       if e.Schema.name = name then e.Schema.origin else None)
     sp.Space.ctx.State.schema.Schema.equations
 
-let laws (sp : Space.t) : string =
-  let one (l : Observe.law) =
-    let lines =
-      ref [ "equation " ^ l.name ^ origin_tag (law_origin sp l.name) ]
-    in
-    (match l.breakers with
-    | [] -> ()
-    | bs ->
-        lines :=
-          ("  can be broken by: " ^ String.concat ", " bs
-         ^ "   (acknowledge in claims)")
-          :: !lines);
-    (match l.violation with
-    | None -> ()
-    | Some (n, route) ->
-        let landing =
-          match List.rev (Route.walk sp route) with
-          | k :: _ -> " → #" ^ string_of_int k
-          | [] -> ""
-        in
-        lines :=
-          ("  violated in " ^ string_of_int n
-         ^ " reachable situations   witness: " ^ inline_route route ^ landing)
-          :: !lines);
-    String.concat "\n" (List.rev !lines)
+let law (sp : Space.t) (l : Observe.law) : string =
+  let lines =
+    ref [ "equation " ^ l.name ^ origin_tag (law_origin sp l.name) ]
   in
-  String.concat "\n" (List.map one (Observe.laws sp))
+  (match l.breakers with
+  | [] -> ()
+  | bs ->
+      lines :=
+        ("  can be broken by: " ^ String.concat ", " bs
+       ^ "   (acknowledge in claims)")
+        :: !lines);
+  (match l.violation with
+  | None -> ()
+  | Some (n, route) ->
+      let landing =
+        match List.rev (Route.walk sp route) with
+        | k :: _ -> " → #" ^ string_of_int k
+        | [] -> ""
+      in
+      lines :=
+        ("  violated in " ^ string_of_int n
+       ^ " reachable situations   witness: " ^ inline_route route ^ landing)
+        :: !lines);
+  String.concat "\n" (List.rev !lines)
+
+let laws (sp : Space.t) : string =
+  String.concat "\n" (List.map (law sp) (Observe.laws sp))
 
 let build (sp : Space.t) : string =
   let parts = [ size sp; regime sp; gaps sp; dead_ends sp ] in

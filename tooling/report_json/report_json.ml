@@ -63,22 +63,21 @@ let dead_ends (sp : Space.t) : Json.t =
            [ ("state", opt int (index_of sp s)); ("route", route sp r) ])
        (Space.dead_ends sp))
 
+let law (sp : Space.t) (l : Observe.law) : Json.t =
+  Json.Assoc
+    [
+      ("name", str l.Observe.name);
+      ("origin", opt str (Report.law_origin sp l.Observe.name));
+      ("breakers", strs l.Observe.breakers);
+      ( "violated",
+        match l.Observe.violation with
+        | None -> Json.Null
+        | Some (n, r) ->
+            Json.Assoc [ ("count", int n); ("witness", route sp r) ] );
+    ]
+
 let laws (sp : Space.t) : Json.t =
-  Json.List
-    (List.map
-       (fun (l : Observe.law) ->
-         Json.Assoc
-           [
-             ("name", str l.Observe.name);
-             ("origin", opt str (Report.law_origin sp l.Observe.name));
-             ("breakers", strs l.Observe.breakers);
-             ( "violated",
-               match l.Observe.violation with
-               | None -> Json.Null
-               | Some (n, r) ->
-                   Json.Assoc [ ("count", int n); ("witness", route sp r) ] );
-           ])
-       (Observe.laws sp))
+  Json.List (List.map (law sp) (Observe.laws sp))
 
 (* --- §16 claims ------------------------------------------------------------ *)
 

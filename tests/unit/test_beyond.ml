@@ -4,7 +4,8 @@
 (* The techniques that answer past the state cap, each held to the full search
    on models small enough for both. Besides each model's own properties they
    are asked for every move's guard, every law's violation and every value of
-   every cell, so chains, [some] and vacant cells all come up.
+   every cell, so chains, [some] and vacant cells all come up. A full search
+   stopped early is held to the finished one too ([cut_short]).
 
    Runs on the fixtures and on random models; given arguments, on those models instead:
      dune exec tests/unit/test_beyond.exe -- ../writ-problems/*/*.writ *)
@@ -81,6 +82,56 @@ let questions (t : Beyond.t) (m : Model.t) (claims : Claims.t option) =
   in
   named @ guards @ laws @ values
 
+(* A search cut short at [partial] settles [p] only as the full one, [sp], does,
+   and leaves nothing open that it had seen. *)
+let settled_as_full (sp : Space.t) (partial : Space.t) (p : Claims.property) =
+  match Checker.settled partial p with
+  | Some o ->
+      check
+        (p.Claims.name ^ ": cut short, as the full search")
+        (o = Checker.check sp p)
+  | None ->
+      let holds s = Eval.guard_holds sp.Space.ctx s [] p.Claims.formula in
+      check
+        (p.Claims.name ^ ": cut short, open but seen")
+        (not (Array.exists holds partial.Space.states))
+
+(* The claims' formulas and every move's guard, each as a [never] and a
+   [possible], to a search stopped early, half-way and one state short. *)
+let cut_short (m : Model.t) (claims : Claims.t option) (sp : Space.t) =
+  let claimed =
+    match claims with
+    | None -> []
+    | Some c ->
+        List.map
+          (fun (p : Claims.property) -> (p.Claims.name, p.Claims.formula))
+          c.Claims.props
+  in
+  let guards =
+    List.mapi
+      (fun i (tr : Model.transition) ->
+        ("guard of " ^ Beyond.label i tr, tr.Model.when_))
+      m.Model.transitions
+  in
+  let props =
+    List.concat_map
+      (fun (name, formula) ->
+        List.map
+          (fun modality ->
+            { Claims.name; text = ""; modality; formula; show = [] })
+          [ Claims.Never; Claims.Possible ])
+      (claimed @ guards)
+  in
+  let n = Array.length sp.Space.states in
+  let stops = if n < 5_000 then [ 1; n / 2; n - 1 ] else [ n / 2 ] in
+  List.iter
+    (fun max ->
+      match Space.explore ~max m with
+      | Error (`Cutoff { Space.partial; _ }) ->
+          List.iter (settled_as_full sp partial) props
+      | _ -> check "cut short: stops" false)
+    (List.filter (fun k -> 0 < k && k < n) stops)
+
 let run_model path (m : Model.t) (claims : Claims.t option) =
   model := path;
 
@@ -92,6 +143,7 @@ let run_model path (m : Model.t) (claims : Claims.t option) =
   | Ok _, Error e -> print_string ("  (not lowered: " ^ path ^ ": " ^ e ^ ")\n")
   | Ok sp, Ok t ->
       let n = Array.length sp.Space.states in
+      cut_short m claims sp;
       let started = Sys.time () in
       let r, seen =
         Search.run ~deadline:(started +. 20.) t.Beyond.sys Ground.False

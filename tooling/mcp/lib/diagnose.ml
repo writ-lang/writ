@@ -350,7 +350,8 @@ let codes : entry list =
       code = "E_STATE_LIMIT";
       cause =
         "The space grew past max_situations (or timeout_ms) before the search \
-         finished. Nothing is decided on a partial space.";
+         finished. writ_check still gives the verdicts it had already reached; \
+         every other question is open.";
       hint =
         "Shrink the model: fewer entities, smaller enums, a short ladder for \
          any counter, and no cell the questions do not read.";
@@ -1019,6 +1020,34 @@ let bound (spread : (string * int * int) list) =
 
 let show_bound = Writ_runtime.Space.show_bound
 
+(* The settled verdicts, as a finished check prints them. The state indices are
+   the ones a longer search gives too: it lists the same states first. *)
+let decided_text partial (d : Fault.decided) =
+  let open Writ_runtime in
+  match
+    List.map (Report.law partial) d.Fault.laws
+    @ List.map
+        (fun (p, o) -> Report.outcome ~queries:d.queries partial p o)
+        d.props
+    @ d.why_na
+  with
+  | [] -> "nothing is decided by the situations explored\n"
+  | lines ->
+      "decided by the situations explored (a count covers only those):\n"
+      ^ String.concat "\n" lines ^ "\n"
+
+let decided_json partial (d : Fault.decided) =
+  Json.Assoc
+    [
+      ("equations", Json.List (List.map (Report_json.law partial) d.laws));
+      ( "properties",
+        Json.List
+          (List.map
+             (fun (p, o) -> Report_json.property ~queries:d.queries partial p o)
+             d.props) );
+      ("why_na", Json.List (List.map (fun n -> Json.String n) d.why_na));
+    ]
+
 let limit_text (l : Fault.limit) =
   let c = l.Fault.cutoff in
   let b = Buffer.create 512 in
@@ -1044,7 +1073,7 @@ let limit_text (l : Fault.limit) =
     add
       ("  undecided: "
       ^ String.concat ", " l.undecided
-      ^ " (nothing is decided on a partial space)\n");
+      ^ " (not settled when the search stopped)\n");
   add "  growth, by distinct values seen per cell (of its domain):\n";
   List.iteri
     (fun i (cell, seen, dom) ->
@@ -1054,6 +1083,7 @@ let limit_text (l : Fault.limit) =
   | Some e -> add ("  hint:      " ^ e.hint ^ "\n")
   | None -> ());
   add "  see:       writ_guide idioms (Abstraction), errors.E_STATE_LIMIT\n";
+  Option.iter (fun d -> add (decided_text c.partial d)) l.decided;
   Buffer.contents b
 
 let limit_json (l : Fault.limit) =
@@ -1068,28 +1098,32 @@ let limit_json (l : Fault.limit) =
       ("ok", Json.Bool false);
       ( "limit",
         Json.Assoc
-          [
-            ("code", Json.String "E_STATE_LIMIT");
-            ("reason", Json.String reason);
-            ("value", value);
-            ("explored", Json.Int c.explored);
-            ("edges", Json.Int c.edges_seen);
-            ("bound", Json.String (show_bound (bound c.spread)));
-            ( "undecided",
-              Json.List (List.map (fun s -> Json.String s) l.undecided) );
-            ( "growth",
-              Json.List
-                (List.map
-                   (fun (cell, seen, dom) ->
-                     Json.Assoc
-                       [
-                         ("cell", Json.String cell);
-                         ("seen", Json.Int seen);
-                         ("domain", Json.Int dom);
-                       ])
-                   c.spread) );
-            ("see", Json.String "writ_guide idioms");
-          ] );
+          ([
+             ("code", Json.String "E_STATE_LIMIT");
+             ("reason", Json.String reason);
+             ("value", value);
+             ("explored", Json.Int c.explored);
+             ("edges", Json.Int c.edges_seen);
+             ("bound", Json.String (show_bound (bound c.spread)));
+             ( "undecided",
+               Json.List (List.map (fun s -> Json.String s) l.undecided) );
+             ( "growth",
+               Json.List
+                 (List.map
+                    (fun (cell, seen, dom) ->
+                      Json.Assoc
+                        [
+                          ("cell", Json.String cell);
+                          ("seen", Json.Int seen);
+                          ("domain", Json.Int dom);
+                        ])
+                    c.spread) );
+             ("see", Json.String "writ_guide idioms");
+           ]
+          @
+          match l.decided with
+          | Some d -> [ ("decided", decided_json c.partial d) ]
+          | None -> []) );
     ]
 
 (* ── the reply ───────────────────────────────────────────────────────────── *)
