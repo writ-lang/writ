@@ -307,19 +307,98 @@ let revision ~(memory : memory) ?(key = "") ~(cpath : string) (cl : Claims.t)
   Hashtbl.replace memory key sp;
   result
 
+(* ── past the state limit ──────────────────────────────────────────────────
+   As `writ check` does: with too many states to list, put each question to
+   the part of the model it depends on. [None] when that does not apply, and the
+   full search then answers or reports the limit. A caller who set a limit
+   below the default asked to be stopped there, and is. *)
+let past_limit ~json ~pinned ?certify ~version ~(limits : limits) (m : Model.t)
+    (claims : (string * Claims.t) option) : string option =
+  let cl = Option.map snd claims in
+  if
+    limits.max < Space.cap
+    || (not (Beyond.asks m cl))
+    ||
+    match Beyond.first_look ~max:limits.max m with
+    | `Exceeds -> false
+    | `Listed _ | `Unsure -> true
+  then None
+  else
+    let budget =
+      match limits.timeout with
+      | Some t -> Float.min t Beyond.budget
+      | None -> Beyond.budget
+    in
+    match Beyond.prepare ~deadline:(Sys.time () +. Float.min 10. budget) m with
+    | Error _ -> None
+    | Ok t ->
+        let r = Beyond.report ~budget t cl in
+        let report = Report_json.beyond ~max:limits.max t r in
+        let certified =
+          Option.map
+            (fun f -> f (Certify_json.past_cap ~version ~claims:cl ~report t r))
+            certify
+        in
+        let notes =
+          na_notes t.Beyond.ctx m
+            (List.filter_map
+               (function
+                 | p, Beyond.Not_applicable why ->
+                     Some (p, Checker.Not_applicable why)
+                 | _ -> None)
+               r.Beyond.props)
+        in
+        let pin =
+          match (claims, pinned) with
+          | Some (c, _), Some _ -> Some c
+          | _ -> None
+        in
+        if json then
+          let more k = function [] -> [] | l -> [ (k, Json.List l) ] in
+          match report with
+          | Json.Assoc kvs ->
+              let kvs =
+                match certified with
+                | Some (Certify_json.Disagrees _) ->
+                    (* A refuted report is a finding. *)
+                    List.map
+                      (fun (k, v) ->
+                        if k = "exit" then (k, Json.Int 1) else (k, v))
+                      kvs
+                | _ -> kvs
+              in
+              Some
+                (Json.to_string
+                   (Json.Assoc
+                      (kvs
+                      @ (match certified with
+                        | Some v ->
+                            [ ("certification", Certify_json.verdict_json v) ]
+                        | None -> [])
+                      @ (match pin with
+                        | Some c -> [ ("claims", Json.String c) ]
+                        | None -> [])
+                      @ more "why_na" (List.map (fun n -> Json.String n) notes)
+                      )))
+          | j -> Some (Json.to_string j)
+        else
+          Some
+            (String.concat "\n"
+               (Report_beyond.all ~max:limits.max t r
+               @ (match pin with
+                 | Some c -> [ "claims: " ^ c ^ "   (pinned)" ]
+                 | None -> [])
+               @ notes
+               @
+               match certified with
+               | Some v -> [ Certify_json.verdict_line ~past_cap:true v ]
+               | None -> [])
+            ^ "\n")
+
 (* ── check ─────────────────────────────────────────────────────────────────
    Same output as `writ check` (or `writ check --json`). *)
-let check ?(json = false) ?(pinned = None) ?(memory = remember) ?memory_key
-    ?certify ?(version = "") ?limits ~resolve ~model ~claims () =
-  let* m = load resolve model in
-  let claims = Option.map (pin ~pinned) claims in
-  (* Claims are typed against the model alone, so they are read before the
-     search: a cut-off search can then name what it left undecided. *)
-  let* cl =
-    match claims with
-    | None -> Ok None
-    | Some c -> Result.map (fun cl -> Some (c, cl)) (read_claims resolve m c)
-  in
+let check_listed ~json ~pinned ~memory ?memory_key ?certify ~version ?limits
+    ~model ~claims m cl =
   let undecided = match cl with Some (_, cl) -> prop_names cl | None -> [] in
   let* sp = build ?limits ~undecided model m in
   let parts =
@@ -451,6 +530,24 @@ let check ?(json = false) ?(pinned = None) ?(memory = remember) ?memory_key
       certified;
     Ok (Buffer.contents b)
   end
+
+let check ?(json = false) ?(pinned = None) ?(memory = remember) ?memory_key
+    ?certify ?(version = "") ?limits ~resolve ~model ~claims () =
+  let* m = load resolve model in
+  let claims = Option.map (pin ~pinned) claims in
+  (* Claims are typed against the model alone, so they are read before the
+     search: a cut-off search can then name what it left undecided. *)
+  let* cl =
+    match claims with
+    | None -> Ok None
+    | Some c -> Result.map (fun cl -> Some (c, cl)) (read_claims resolve m c)
+  in
+  let asked = Option.value limits ~default:default_limits in
+  match past_limit ~json ~pinned ?certify ~version ~limits:asked m cl with
+  | Some answer -> Ok answer
+  | None ->
+      check_listed ~json ~pinned ~memory ?memory_key ?certify ~version ?limits
+        ~model ~claims m cl
 
 (* ── show ──────────────────────────────────────────────────────────────────
    The situations at the given indices; the initial one if none. *)

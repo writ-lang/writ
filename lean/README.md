@@ -37,6 +37,12 @@ The key theorem is `checkCert_sound`. *Sound* means the checker never accepts
 a wrong answer: if a certificate passes, its verdict is the *property*'s truth.
 This holds for `possible`, `never`, `live` and fair `inevitable`.
 
+A *model* with too many *situations* to list comes with an *invariant* instead of
+a graph: a set of *situations* that holds the first one and that no *move*
+leaves ([WritCert/Invariant.lean](WritCert/Invariant.lean)). `never_sound` and
+`law_sound` prove that what an accepted invariant rules out never happens;
+`possible_sound` that a replayed *route* shows it can.
+
 The proofs use no `sorry` (Lean's placeholder for a missing proof) and only
 Lean's three standard axioms. Lean's kernel, the small core that checks every
 proof, is trusted.

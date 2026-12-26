@@ -6,7 +6,8 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 
 Re-derives every line `writ check` prints from a checked certificate: each is
 certified, DISAGREES (a bug in writ), uncertified (a gap in the checker), or
-trusted (an n/a verdict, passed through).
+trusted (an n/a verdict, passed through). Past the state limit (`verifyPastCap`)
+a question writ left open is reported as `left open`.
 -/
 import WritCert.Import
 import WritCert.Generate
@@ -21,6 +22,7 @@ inductive Status where
   | disagrees
   | uncertified
   | trusted
+  | leftOpen
   deriving BEq, Repr
 
 structure Line where
@@ -33,6 +35,7 @@ def Status.tag : Status → String
   | .disagrees => "DISAGREES  "
   | .uncertified => "uncertified"
   | .trusted => "trusted    "
+  | .leftOpen => "left open  "
 
 structure Ctx where
   M : Model
@@ -240,6 +243,80 @@ def verify (C : Certificate) : Result := Id.run do
     lines := lines.push (checkEquation c e)
   for p in C.props do
     lines := lines.push (checkProperty c p)
+  return { writ := C.writ, lines }
+
+/-! ## Past the state limit -/
+
+/-- Can the thing asked about happen at `s`? -/
+def asked (M : Model) (q : Question) (s : State) : Bool :=
+  match q.law with
+  | some eq => !eqHolds M s eq
+  | none => evalGuard M s [] q.formula
+
+def askedForm (M : Model) (I : Invariant) (q : Question) : Form :=
+  match q.law with
+  | some eq => lowerViolation M I.levels eq
+  | none => lowerGuard M I.levels [] q.formula
+
+/-- What a "no" in the report comes to, by `never_sound` and `law_sound`. -/
+theorem no_sound {M : Model} {I : Invariant} {q : Question} (h : checkInvariant M I = true)
+    (hF : I.excludes (askedForm M I q) = true) : ∀ s, Reach M s → asked M q s = false := by
+  intro s hr
+  unfold askedForm at hF
+  unfold asked
+  cases hq : q.law with
+  | some eq => rw [hq] at hF; simp only [law_sound h hF s hr, Bool.not_true]
+  | none =>
+    rw [hq] at hF
+    exact Bool.eq_false_iff.mpr (never_sound h hF s hr)
+
+/-- What a "yes" comes to: the route is one, and ends where it should. -/
+theorem yes_sound {M : Model} {q : Question} {ts : List Nat} {u : State}
+    (hr : run M M.init ts = some u) (hF : asked M q u = true) : ∃ s, Reach M s ∧ asked M q s = true :=
+  ⟨u, run_reach .init hr, hF⟩
+
+def checkQuestion (C : PastCap) (sound : Array (Nat × Invariant)) (q : Question) : Line :=
+  let what := s!"{q.verdict.pushn ' ' (6 - q.verdict.length)}{if q.law.isSome then "" else " "}{q.name}"
+  let ruledOut := sound.find? fun (_, I) => I.excludes (askedForm C.model I q)
+  match q.said with
+  | .nothing why => ⟨if q.verdict == "n/a" then .trusted else .leftOpen, what, why⟩
+  | .no =>
+    match ruledOut with
+    | some (k, _) =>
+      ⟨.certified, what, s!"never happens: invariant {k + 1} has no such situation"⟩
+    | none =>
+      if asked C.model q C.model.init then
+        ⟨.disagrees, what, "writ says it never happens; it does at the initial situation"⟩
+      else ⟨.uncertified, what, "no invariant in the certificate rules it out"⟩
+  | .yes route =>
+    if ruledOut.isSome then ⟨.disagrees, what, "writ says it can happen; an invariant rules it out"⟩
+    else match route with
+    | none => ⟨.uncertified, what, "writ gives no route to it"⟩
+    | some mvs =>
+      match (mvs.mapM fun mv => C.moves.findIdx? (· == mv)).bind (run C.model C.model.init) with
+      | none => ⟨.disagrees, what, "writ's witness is not a route of the model"⟩
+      | some u =>
+        if asked C.model q u then
+          ⟨.certified, what, s!"happens after {mvs.length} move(s), replayed; whether it is the shortest route was not checked"⟩
+        else ⟨.disagrees, what, "writ's witness does not end where it should"⟩
+
+def verifyPastCap (C : PastCap) : Result := Id.run do
+  let mut lines : Array Line := #[]
+  let mut sound : Array (Nat × Invariant) := #[]
+  for h : k in [0:C.invariants.size] do
+    let I := C.invariants[k]
+    let what := s!"invariant {k + 1}"
+    if checkInvariant C.model I then
+      sound := sound.push (k, I)
+      lines := lines.push ⟨.certified, what,
+        s!"holds the initial situation, and no move leaves it ({I.nodes} nodes)"⟩
+    else
+      let why := match I.leak C.model with
+        | some t => s!"move {C.moves.getD t "?"} leaves it"
+        | none => "it is malformed, or does not hold the initial situation"
+      lines := lines.push ⟨.uncertified, what, why⟩
+  for q in C.questions do
+    lines := lines.push (checkQuestion C sound q)
   return { writ := C.writ, lines }
 
 end Writ.Verify

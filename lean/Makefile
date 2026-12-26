@@ -4,7 +4,7 @@
 #   make check F=FILE     writ-cert on a certificate
 #   make test             the fixtures certify, and every tampered certificate is refused
 #   make corpus           every model in ../tests and the sibling repositories
-#   make tampered         regenerate test/tampered/ from test/runs (needs python3)
+#   make tampered         regenerate test/tampered*/ from Examples/ (needs python3)
 #   make image            writ-cert alone, in an image that exists only if every proof checked
 #   make clean
 #
@@ -34,6 +34,7 @@ corpus: build
 
 tampered:
 	python3 test/tamper.py Examples/runs.cert.json test/tampered
+	python3 test/tamper.py Examples/relay.cert.json test/tampered-past
 
 image:
 	docker build --target dist -t writ-cert:latest .

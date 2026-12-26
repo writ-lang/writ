@@ -121,9 +121,35 @@ one-way with a small part that can go back and forth.
 
 ## 7. Too big to check?
 
-If a *model* is too big to check, the list of answers it would give is
-usually too long for anyone to want. The problem is the question, not the
-tool. Narrow it: fewer people, fewer values per slot, more `fixed`.
+***Writ*** lists every *state* of a *model*, up to 200,000. Parts that run
+side by side multiply, so a real system can go far past that: thirty tasks
+feeding one join have about 10³⁴ *states*.
+
+Past the limit, `writ check` stops listing and puts each `never` and
+`possible` question, and each *law*, only to the part of the *model* it depends
+on. "Can task 1 write twice?" doesn't depend on the tasks beside it, so a few
+*states* answer it. Under each verdict, `answered by:` says how it was reached:
+
+| `answered by:` | What it did | Can say |
+|---|---|---|
+| `searching 4 of 120 cells` | listed every *state* of the part that matters | yes and no |
+| `a decision diagram of …` | explored that part with identical pieces stored once | yes and no |
+| `guided search of …` | tried first the *moves* that seem to lead there | yes |
+| `a table of possible pairs …` | worked out which two facts can ever hold together | no |
+
+These answers are exact, with a few differences from a full check:
+
+- **`don't know`** means none of the four settled it in about a minute. It
+  makes the exit status 1, like a failed *property*: it is never a pass.
+- `live` and `inevitable` questions always get `don't know` past the limit.
+- A *witness* is always a real *route*, replayed on the whole *model*, but it
+  may not be the shortest; the report says so when that is the case.
+- *Dead ends* and *gaps* are not looked for.
+- Every "yes" and "no" is still certified by the second checker, except the
+  claim that a *route* is the shortest ([certificates.md](certificates.md)).
+
+If a question comes back `don't know`, narrow the *model*: fewer people, fewer
+values per slot, more `fixed`.
 
 ---
 
