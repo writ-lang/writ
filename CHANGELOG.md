@@ -3,7 +3,7 @@
 Versions follow `dune-project`: what opam publishes, `writ --version` prints and
 `make release` names the tarball with.
 
-## Unreleased
+## 0.5.0 — 2026-12-26
 
 **Models too large to list still get answers.** `writ check` and `writ_check`
 used to stop at 200 000 states with no answer. They now put each `never` and

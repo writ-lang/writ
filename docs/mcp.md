@@ -75,7 +75,7 @@ server never writes to your project.
     "command": "docker",
     "args": ["run", "--rm", "-i", "-v", "/path/to/project:/path/to/project:ro",
              "-w", "/path/to/project", "--entrypoint", "writ-mcp",
-             "ghcr.io/writ-lang/writ:0.4.0"] } } }
+             "ghcr.io/writ-lang/writ:0.5.0"] } } }
 ```
 
 ## Keep your questions safe

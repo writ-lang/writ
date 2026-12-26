@@ -35,13 +35,13 @@ The version lives in one place: `(version …)` in `dune-project`. The tag only
 starts the release workflows. Bump first, then tag:
 
 ```sh
-$EDITOR dune-project                       # (version 0.4.0)
+$EDITOR dune-project                       # (version 0.5.0)
 make build                                 # regenerates writ.opam
 sh scripts/check-versions.sh               # the plugin's copies must agree
-git commit -am "writ 0.4.0"
-sh scripts/check-release-tag.sh v0.4.0
-git tag -a v0.4.0 -m "what this release is for, in one line"
-git push origin main v0.4.0
+git commit -am "writ 0.5.0"
+sh scripts/check-release-tag.sh v0.5.0
+git tag -a v0.5.0 -m "what this release is for, in one line"
+git push origin main v0.5.0
 ```
 
 The tag builds and tests the tarballs (x86_64, aarch64), publishes them as a
