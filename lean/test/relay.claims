@@ -1,0 +1,14 @@
+; One of each answer a version 3 certificate can hold.
+
+(property all-done "everyone can finish" (possible
+  (not (or (some (r first) (not (is r.at done))) (some (r second) (not (is r.at done)))))))
+(property a-early "a2 never runs before a1 is done"
+  (never (and (is a2.at running) (not (is a1.at done)))))
+(property b-early "b2 never runs before b1 is done"
+  (never (and (is b2.at running) (not (is b1.at done)))))
+(property b-back "b2 can be done while b1 is not"
+  (possible (and (is b2.at done) (not (is b1.at done)))))
+(property holder-waits "whoever holds the baton has started"
+  (never (is b.holder.at waiting)))
+(property finishes "left open past the limit" (live (is b1.at done)))
+(property no-such "names what the model lacks" (never (is z9.at done)))

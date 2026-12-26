@@ -5,6 +5,29 @@ Versions follow `dune-project`: what opam publishes, `writ --version` prints and
 
 ## Unreleased
 
+**Models too large to list still get answers.** `writ check` and `writ_check`
+used to stop at 200 000 states with no answer. They now put each `never` and
+`possible` property, and each law, to the part of the model it depends on: by
+searching that part, by a decision diagram, by a guided search for a route, or
+by a table of facts that can never hold together. A generated 31-task job with
+1e21 states is answered in about 4 seconds.
+
+- `answered by:` under each verdict says how it was reached and from how many
+  cells. A witness that may not be the shortest says so.
+- A question that stays open prints `don't know` and exits 1. `live` and
+  `inevitable` always do past the limit, for now.
+- These answers are certified too. The certificate (version 3, only past the
+  limit) carries an invariant: a set of states that holds the initial one and
+  that no move leaves. `writ-cert` checks that, and that no state in it is one a
+  `never` rules out, by a check proved sound in Lean (`WritCert/Invariant.lean`).
+  Routes are replayed. That a route is the shortest is not checked.
+- Dead ends and gaps are not looked for there.
+- `--json` has the same shape, with `null` for what was not looked for and an
+  `"unknown"` verdict (docs/json.md).
+- Nothing changes for a model under the limit, or with `--fiber` or an MCP
+  `max_situations` below the default. Those, and the other verbs, still stop at
+  the limit.
+
 **Dead ends say which situation they are.** Each line now leads with the
 situation's index, like a witness step, so `writ show --at N` / `writ_show`
 follows it, and ends with its cells: an intended ending and a worker stuck

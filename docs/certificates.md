@@ -65,6 +65,34 @@ Only the conditions its evidence must meet are proved *sound*: they never
 accept a wrong answer. A search bug can cost an answer (`uncertified`), never
 produce a wrong one.
 
+## Past the state limit
+
+A *model* with too many *states* to list ([tractability.md](tractability.md)
+§7) has no state space for the checker to rebuild, so its certificate brings
+other evidence:
+
+- **It can happen:** the *route*. The checker replays it, move by move, and
+  looks at where it ends. It does not check that the *route* is the shortest.
+- **It never happens:** an *invariant*, a set of *states* much larger than a
+  list could hold, stored as a diagram. The checker confirms that the initial
+  *state* is in the set, that no *move* leads out of it, and that nothing in it
+  is what the question asks about. So nothing reachable is either. A wrong
+  diagram fails one of the three; it cannot pass a wrong answer.
+- **`don't know`:** nothing to check. `writ-cert` lists it as `left open`.
+
+```console
+$ writ-cert relay.cert.json
+certified    invariant 1  — holds the initial situation, and no move leaves it (89 nodes)
+certified    holds  all-done  — happens after 32 move(s), replayed; whether it is the shortest route was not checked
+certified    holds  b-early  — never happens: invariant 1 has no such situation
+left open    unknown finishes  — writ does not know
+verdict: every answer certified; 1 question(s) left open
+```
+
+The report then ends `certified: every answer given above re-derived from the
+model, except that a route is the shortest`. If no diagram could be built for a
+"never", the last line is `partly certified` and names it.
+
 ## The format (version 2)
 
 One JSON object: the question, and ***Writ***'s answer.
@@ -105,6 +133,24 @@ The certificate carries no state graph. The *model* determines it, and
 the *model* itself in ***Writ***'s breadth-first order, so a *situation* index
 means the same *situation* to both. (Version 1 also carried ***Writ***'s graph,
 which made certificates about 20 times larger.)
+
+### Version 3: past the state limit
+
+The same object, with `"version": 3`, a `report` in the past-the-limit shape
+([json.md](json.md)), and one more field:
+
+```json
+"invariants": [{"root": 0, "levels": [
+  {"cell": 1, "values": ["waiting", "done"], "rows": [[0, null], [1, 0]]},
+  …
+]}]
+```
+
+An *invariant* is a decision diagram over every mutable slot. Each level asks
+for one slot (`cell`, its position in `layout`). `rows[i][k]` is where node `i`
+goes when that slot holds `values[k]`: a node of the next level, or `null` for
+"no such *state* in the set". A value not listed is not in the set either. A
+*state* that gets past the last level is in the set.
 
 ## The checker
 

@@ -2,7 +2,8 @@
 # Copyright (C) 2026 Alex Kunich
 # SPDX-License-Identifier: AGPL-3.0-or-later
 # The checker's suite (`make test`): proofs build, fixtures certify clean, and
-# every tampered certificate is refused (exit 1).
+# every tampered certificate is refused: exit 1, or for one from past the state
+# limit also 3, "not certified".
 set -eu
 lake build
 cert=./.lake/build/bin/writ-cert
@@ -26,6 +27,12 @@ done
 for f in test/tampered/*.json; do
   st=0; "$cert" "$f" > "$work/out" || st=$?
   [ "$st" -eq 1 ] || { cat "$work/out"; echo "FAIL: $f was not refused (exit $st)"; exit 1; }
+  pass=$((pass + 1))
+done
+
+for f in test/tampered-past/*.json; do
+  st=0; "$cert" "$f" > "$work/out" || st=$?
+  [ "$st" -eq 1 ] || [ "$st" -eq 3 ] || { cat "$work/out"; echo "FAIL: $f was not refused (exit $st)"; exit 1; }
   pass=$((pass + 1))
 done
 

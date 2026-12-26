@@ -1,0 +1,75 @@
+; relay.writ — too many situations to list, so writ answers from the part each
+; question depends on, and its certificate (version 3) carries an invariant.
+;
+; Eight pairs of runners. The second of a pair starts only once the first is
+; done, except that a marshal may wave a2 on early. Whoever starts takes the
+; baton, so the baton ties all the pairs together.
+
+(schema relay
+  (type stage (waiting running done))
+  (type first (arrow at (to stage)))
+  (type second (arrow at (to stage)) (arrow after (to first) fixed))
+  (type baton (arrow holder (to first) vacatable))
+  ; broken: the marshal
+  (equation in-order (or (is second.at waiting) (is second.after.at done)))
+  ; kept, though only the moves together show it
+  (equation carried-by-a-starter (not (is baton.holder.at waiting))))
+
+(instance start relay
+  (baton b)
+
+  (first a1 (at waiting)) (second a2 (at waiting) (after a1))
+  (first b1 (at waiting)) (second b2 (at waiting) (after b1))
+  (first c1 (at waiting)) (second c2 (at waiting) (after c1))
+  (first d1 (at waiting)) (second d2 (at waiting) (after d1))
+  (first e1 (at waiting)) (second e2 (at waiting) (after e1))
+  (first f1 (at waiting)) (second f2 (at waiting) (after f1))
+  (first g1 (at waiting)) (second g2 (at waiting) (after g1))
+  (first h1 (at waiting)) (second h2 (at waiting) (after h1)))
+
+(use relay)
+(initial start)
+
+
+(transition start-a1 (when (is a1.at waiting)) (do (set a1.at running) (set b.holder a1)))
+(transition end-a1   (when (is a1.at running)) (do (set a1.at done)))
+(transition start-a2 (when (and (is a2.at waiting) (is a2.after.at done))) (do (set a2.at running)))
+(transition end-a2   (when (is a2.at running)) (do (set a2.at a2.after.at)))
+
+(transition start-b1 (when (is b1.at waiting)) (do (set b1.at running) (set b.holder b1)))
+(transition end-b1   (when (is b1.at running)) (do (set b1.at done)))
+(transition start-b2 (when (and (is b2.at waiting) (is b2.after.at done))) (do (set b2.at running)))
+(transition end-b2   (when (is b2.at running)) (do (set b2.at b2.after.at)))
+
+(transition start-c1 (when (is c1.at waiting)) (do (set c1.at running) (set b.holder c1)))
+(transition end-c1   (when (is c1.at running)) (do (set c1.at done)))
+(transition start-c2 (when (and (is c2.at waiting) (is c2.after.at done))) (do (set c2.at running)))
+(transition end-c2   (when (is c2.at running)) (do (set c2.at c2.after.at)))
+
+(transition start-d1 (when (is d1.at waiting)) (do (set d1.at running) (set b.holder d1)))
+(transition end-d1   (when (is d1.at running)) (do (set d1.at done)))
+(transition start-d2 (when (and (is d2.at waiting) (is d2.after.at done))) (do (set d2.at running)))
+(transition end-d2   (when (is d2.at running)) (do (set d2.at d2.after.at)))
+
+(transition start-e1 (when (is e1.at waiting)) (do (set e1.at running) (set b.holder e1)))
+(transition end-e1   (when (is e1.at running)) (do (set e1.at done)))
+(transition start-e2 (when (and (is e2.at waiting) (is e2.after.at done))) (do (set e2.at running)))
+(transition end-e2   (when (is e2.at running)) (do (set e2.at e2.after.at)))
+
+(transition start-f1 (when (is f1.at waiting)) (do (set f1.at running) (set b.holder f1)))
+(transition end-f1   (when (is f1.at running)) (do (set f1.at done)))
+(transition start-f2 (when (and (is f2.at waiting) (is f2.after.at done))) (do (set f2.at running)))
+(transition end-f2   (when (is f2.at running)) (do (set f2.at f2.after.at)))
+
+(transition start-g1 (when (is g1.at waiting)) (do (set g1.at running) (set b.holder g1)))
+(transition end-g1   (when (is g1.at running)) (do (set g1.at done)))
+(transition start-g2 (when (and (is g2.at waiting) (is g2.after.at done))) (do (set g2.at running)))
+(transition end-g2   (when (is g2.at running)) (do (set g2.at g2.after.at)))
+
+(transition start-h1 (when (is h1.at waiting)) (do (set h1.at running) (set b.holder h1)))
+(transition end-h1   (when (is h1.at running)) (do (set h1.at done)))
+(transition start-h2 (when (and (is h2.at waiting) (is h2.after.at done))) (do (set h2.at running)))
+(transition end-h2   (when (is h2.at running)) (do (set h2.at h2.after.at)))
+
+(transition wave-on-a2 (when (is a2.at waiting)) (do (set a2.at running)))
+(transition drop-baton (when (defined b.holder)) (do (vacate b.holder)))

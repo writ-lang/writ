@@ -195,7 +195,10 @@ let check_description =
    `claims_source`. Inline claims are never found as a sibling file: pass \
    claims_source explicitly. Limits: the search stops at max_situations \
    (default 200000) or timeout_ms (default 60000) and returns E_STATE_LIMIT \
-   with the cells driving the growth; nothing is decided then.\n\n\
+   with the cells driving the growth; nothing is decided then. Past the \
+   default limit, never and possible claims are still answered, each from the \
+   part of the model it depends on; `don't know` is an open question: treat it \
+   as a FAILURE too.\n\n\
    A complete model (model_source):\n\n" ^ example_model
   ^ "\nand its claims (claims_source):\n\n" ^ example_claims
   ^ "\n\

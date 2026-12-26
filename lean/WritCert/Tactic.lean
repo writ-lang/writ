@@ -166,7 +166,8 @@ def defineConst (n : Lean.Name) (type value : Expr) : CommandElabM Unit := liftT
 
 def importCertificate (base : Lean.Name) (text : String) : CommandElabM Unit := do
   let cert ← match Import.parse text with
-    | .ok c => pure c
+    | .ok (.inl c) => pure c
+    | .ok (.inr _) => throwError "writ_model: the model is past the state limit; there is no graph to reason about"
     | .error e => throwError "writ_model: {e}"
   defineConst (base ++ `model) (mkConst ``Model) (toExpr cert.model)
   defineConst (base ++ `names) (toTypeExpr (Array String)) (toExpr cert.names)

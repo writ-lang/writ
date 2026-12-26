@@ -7,11 +7,14 @@ open Writ_runtime
 (* The certificate a second checker re-derives writ's answers from
    (docs/certificates.md; lean/ is the checker): the kernel model, the
    questions as guards, and the `writ check --json` object. No state graph —
-   the checker rebuilds its own and holds writ's answer to it. *)
+   the checker rebuilds its own and holds writ's answer to it. Past the state
+   cap there is no graph to rebuild, so the certificate ([past_cap]) carries an
+   [Invariant] for the answers that say "never". *)
 
 let str s = Json.String s
 let strs l = Json.List (List.map str l)
 let format_version = 2
+let past_cap_version = 3
 let path (p : Value.path) : Json.t = strs (p.Value.root :: p.Value.steps)
 
 let rhs = function
@@ -139,19 +142,55 @@ let property (sp : Space.t) (p : Claims.property) : Json.t =
           && List.for_all (fun m -> List.mem m known) fair) );
     ]
 
+let envelope ~format ~version ~sp ~model_ ~(claims : Claims.t option) rest =
+  Json.Assoc
+    ([
+       ("format", str "writ-certificate");
+       ("version", Json.Int format);
+       ("writ", str version);
+       ("model", model sp model_);
+       ( "properties",
+         Json.List
+           (match claims with
+           | None -> []
+           | Some c -> List.map (property sp) c.Claims.props) );
+     ]
+    @ rest)
+
 let certificate ~(version : string) ~(sp : Space.t) ~(model_ : Model.t)
     ~(claims : Claims.t option) ~(report : Json.t) : Json.t =
-  Json.Assoc
+  envelope ~format:format_version ~version ~sp ~model_ ~claims
+    [ ("report", report) ]
+
+let invariant (t : Beyond.t) (i : Invariant.t) : Json.t =
+  let domains = t.Beyond.ctx.State.layout.State.domains in
+  let child = function None -> Json.Null | Some k -> Json.Int k in
+  let level (l : Invariant.level) =
+    Json.Assoc
+      [
+        ("cell", Json.Int l.Invariant.cell);
+        ( "values",
+          Json.List
+            (List.map
+               (fun v -> cell domains.(l.Invariant.cell).(v))
+               l.Invariant.values) );
+        ( "rows",
+          Json.List
+            (Array.to_list
+               (Array.map
+                  (fun r -> Json.List (List.map child (Array.to_list r)))
+                  l.Invariant.rows)) );
+      ]
+  in
+  Json.Assoc [ ("root", Json.Int 0); ("levels", Json.List (List.map level i)) ]
+
+let past_cap ~(version : string) ~(claims : Claims.t option) ~(report : Json.t)
+    (t : Beyond.t) (r : Beyond.report) : Json.t =
+  envelope ~format:past_cap_version ~version ~sp:(Beyond.start t)
+    ~model_:t.Beyond.model ~claims
     [
-      ("format", str "writ-certificate");
-      ("version", Json.Int format_version);
-      ("writ", str version);
-      ("model", model sp model_);
-      ( "properties",
-        Json.List
-          (match claims with
-          | None -> []
-          | Some c -> List.map (property sp) c.Claims.props) );
+      ( "invariants",
+        Json.List (List.map (invariant t) (Invariant.of_report t r)) );
       ("report", report);
     ]
 
@@ -186,7 +225,11 @@ let nothing_decided (outcomes : Checker.outcome list) ~(queries : int) =
        (function Checker.Not_applicable _ -> true | _ -> false)
        outcomes
 
-let verdict_line ?(nothing_decided = false) : verdict -> string = function
+let verdict_line ?(nothing_decided = false) ?(past_cap = false) :
+    verdict -> string = function
+  | Certified when past_cap ->
+      "certified: every answer given above re-derived from the model, except \
+       that a route is the shortest (writ-cert)"
   | Certified when nothing_decided ->
       "certified: the situation count only — every property is n/a, so no \
        claim was checked (writ-cert)"

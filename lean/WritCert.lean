@@ -3,6 +3,7 @@ import WritCert.Graph
 import WritCert.Props
 import WritCert.Generate
 import WritCert.Routes
+import WritCert.Invariant
 import WritCert.Json
 import WritCert.Import
 import WritCert.Verify

@@ -1025,6 +1025,79 @@ let () =
   in
   check "limit: a space exactly at the limit is not cut off" (not err)
 
+(* Past the default limit each question is still answered, from the part of
+   the model it depends on. 3^14 situations here. *)
+let () =
+  let lamps = List.init 14 (fun i -> "l" ^ string_of_int i) in
+  let wide =
+    "(load \"stdlib.writ\")(schema s (type at-t (off lit broken)) (type lamp \
+     (arrow at (to at-t))))(instance i s "
+    ^ String.concat "" (List.map (fun l -> "(lamp " ^ l ^ " (at off))") lamps)
+    ^ ")(use s)(initial i)"
+    ^ String.concat ""
+        (List.map
+           (fun l ->
+             "(transition light-" ^ l ^ " (when (is " ^ l
+             ^ ".at off)) (do (set " ^ l ^ ".at lit)))(transition break-" ^ l
+             ^ " (when (is " ^ l ^ ".at lit)) (do (set " ^ l ^ ".at broken)))")
+           lamps)
+  in
+  let asks =
+    "(property never-breaks \"\" (never (some (x lamp) (is x.at \
+     broken))))(property settles \"\" (live (is l0.at broken)))"
+  in
+  let args = [ ("model_source", s wide); ("claims_source", s asks) ] in
+  let err, out = tool "writ_check" args in
+  check "past the limit: an answer, not an error" (not err);
+  check "past the limit: the verdict and its route"
+    (contains ~sub:"fails  never-breaks" out
+    && contains ~sub:"2. break-l0" out
+    && contains ~sub:"searching 1 of 14 cells" out);
+  check "past the limit: an open question says so"
+    (contains ~sub:"don't know  settles" out);
+  check "past the limit: no checker, no word on certification"
+    (not (contains ~sub:"certified" out));
+  (* With a checker: it gets a version 3 certificate, and its verdict counts. *)
+  let given = ref None in
+  let certify verdict cert =
+    given := Json.member "version" cert;
+    verdict
+  in
+  let cert_tool verdict extra =
+    match
+      Writ_mcp.Server.call ~certify:(certify verdict) ~resolve "writ_check"
+        (Json.Assoc (extra @ args))
+    with
+    | Ok out | Error out -> out
+  in
+  let out = cert_tool Certify_json.Certified [] in
+  check "past the limit: a version 3 certificate" (!given = Some (Json.Int 3));
+  check "past the limit: certified, and what is not"
+    (contains ~sub:"certified: every answer given above" out
+    && contains ~sub:"except that a route is the shortest" out);
+  let out =
+    cert_tool (Certify_json.Disagrees [ "DISAGREES x" ])
+      [ ("json", Json.Bool true) ]
+  in
+  check "past the limit: a refuted report is a finding"
+    (contains ~sub:"\"status\":\"disagrees\"" out
+    && contains ~sub:"\"exit\":1" out);
+  let _, js = tool "writ_check" (("json", Json.Bool true) :: args) in
+  match Json_parse.parse js with
+  | Error _ -> check "past the limit: json parses" false
+  | Ok j -> (
+      check "past the limit: unlisted is null, not empty"
+        (Json.member "states" j = Some Json.Null
+        && Json.member "dead_ends" j = Some Json.Null
+        && Json.member "exit" j = Some (Json.Int 1));
+      match Json.member "properties" j with
+      | Some (Json.List [ a; b ]) ->
+          check "past the limit: json verdicts"
+            (Json.member "verdict" a = Some (Json.String "fails")
+            && Json.member "shortest" a = Some (Json.Bool true)
+            && Json.member "verdict" b = Some (Json.String "unknown"))
+      | _ -> check "past the limit: json properties" false)
+
 (* ── R2: the guide ──────────────────────────────────────────────────────── *)
 
 (* ~4 bytes per token for this prose; the budgets have headroom below it. *)

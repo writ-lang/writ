@@ -60,6 +60,17 @@ next to the *model*, so a second checker can re-derive it
   verdict as `{"status", "lines"}`. `status` is `"certified"`,
   `"disagrees"`, `"partial"`, `"absent"` or `"failed"`; `lines` lists the
   refuted or unchecked answers, or the error ([certificates.md](certificates.md)).
+- Past the state limit ([tractability.md](tractability.md) §7) the object has
+  the same shape, with these differences. `more_states_than` gives the limit.
+  `states`, `edges`, `regime`, `gaps` and `dead_ends` are `null`, meaning not
+  looked for, not "none". A `verdict` can also be `"unknown"`, with a `reason`.
+  A step's `to` is `null`, since *states* are not numbered. Each *property*
+  adds `answered_by`, such as `{"technique": "slice", "cells": 4, "of_cells":
+  120, "states": "12"}` (or `"diagram"`, `"guided"`, `"pairs"`), and `shortest`:
+  whether its *witness* is known to be a shortest one. A `null` *witness* means
+  that it can happen but no *route* was found in time. In `violated`, `count` is
+  `null`, and the whole field is `"unknown"` if the question was left open.
+  `certification` covers the answers given, not `shortest`.
 - Without `--claims`, `unadmitted`, `stale`, `properties` and `queries` are
   empty lists.
 

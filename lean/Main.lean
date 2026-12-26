@@ -34,11 +34,17 @@ def main (args : List String) : IO UInt32 := do
   match Writ.Import.parse text with
   | .error e => IO.eprintln s!"writ-cert: {e}"; return 2
   | .ok cert =>
-    let r := verify cert
+    let r := match cert with
+      | .inl c => verify c
+      | .inr c => verifyPastCap c
     IO.println s!"writ {r.writ} — certificate checked against the kernel semantics"
     for l in r.lines do
       IO.println s!"{l.status.tag}  {l.what}  — {l.detail}"
     match r.worst with
     | .disagrees => IO.println "verdict: writ's report DISAGREES with its own model"; return 1
     | .uncertified => IO.println "verdict: no disagreement, but not everything was certified"; return 3
-    | _ => IO.println "verdict: every answer certified"; return 0
+    | _ =>
+      let n := (r.lines.filter (·.status == .leftOpen)).size
+      IO.println <| "verdict: every answer certified" ++
+        (if n == 0 then "" else s!"; {n} question(s) left open")
+      return 0

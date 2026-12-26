@@ -10,6 +10,7 @@ transcription.
 -/
 import WritCert.Semantics
 import WritCert.Graph
+import WritCert.Invariant
 import WritCert.Json
 import Std.Data.HashMap
 
@@ -158,7 +159,7 @@ def modality (s : String) (fair : List Nat) : M Modality :=
 def certificate (j : Json) : M Certificate := do
   unless (← str (← field j "format")) == "writ-certificate" do fail "not a writ certificate"
   let v ← nat (← field j "version")
-  unless v == 2 do fail s!"certificate format version {v}; this checker reads version 2"
+  unless v == 2 do fail s!"certificate format version {v}; this checker reads versions 2 and 3"
   let (m, moves) ← model (← field j "model")
   let rep ← field j "report"
   -- the report's verdicts, by name
@@ -204,8 +205,94 @@ def certificate (j : Json) : M Certificate := do
          reportStates := ← nat (← field rep "states"), reportEdges := ← nat (← field rep "edges"),
          deadEnds, gaps }
 
-def parse (text : String) : Except String Certificate := do
+/-! ## Version 3: a model past the state limit
+
+There is no count and no graph. A "no" comes with an invariant, a "yes" with a
+route by move names, and a question may be left open. -/
+
+/-- What writ says of one question: can it happen? -/
+inductive Said where
+  /-- Yes; the route, or `none` if writ found none in time. -/
+  | yes (route : Option (List String))
+  | no
+  /-- Left open, or not applicable. -/
+  | nothing (why : String)
+
+structure Question where
+  /-- `never`, `possible`, `law`… -/
+  kind : String
+  name : String
+  /-- What must happen for a `yes`; `none` for a law, whose violation it is. -/
+  formula : Guard
+  law : Option Equation
+  verdict : String
+  said : Said
+
+structure PastCap where
+  writ : String
+  model : Model
+  moves : Array String
+  invariants : Array Invariant
+  questions : Array Question
+
+def level (j : Json) : M Level := do
+  let vals ← (← arr (← field j "values")).toList.mapM cell
+  let rows ← (← arr (← field j "rows")).mapM fun row => do
+    (← arr row).mapM fun
+      | .null => pure none
+      | k => some <$> nat k
+  pure { cell := ← nat (← field j "cell"), vals, rows }
+
+def moveNames (j : Json) : M (Option (List String)) := do
+  match j with
+  | .null => pure none
+  | _ => pure (some ((← route j).toList.map (·.1)))
+
+def pastCap (j : Json) : M PastCap := do
+  let (m, moves) ← model (← field j "model")
+  let rep ← field j "report"
+  let find (js : Array Json) (n : String) :=
+    js.find? fun r => (r.getObjValAs? String "name").toOption == some n
+  let repEqs ← arr (← field rep "equations")
+  let laws ← (← arr (← field (← field j "model") "equations")).toList.zip m.equations
+    |>.mapM fun (e, eq) => do
+      let n ← str (← field e "name")
+      -- a law the report leaves out is one it has nothing to say against
+      let said ← match find repEqs n with
+        | none => pure Said.no
+        | some r => match ← field r "violated" with
+          | .null => pure .no
+          | .str _ => pure (.nothing "writ does not know")
+          | v => .yes <$> moveNames (← field v "witness")
+      pure { kind := "law", name := n, formula := .or [], law := some eq, verdict := "law",
+             said : Question }
+  let repProps ← arr (← field rep "properties")
+  let props ← (← arr (← field j "properties")).toList.mapM fun p => do
+    let n ← str (← field p "name")
+    let kind ← str (← field p "modality")
+    let some r := find repProps n | fail s!"the report has no property {n}"
+    let verdict ← str (← field r "verdict")
+    let said ← match kind, verdict with
+      | _, "unknown" => pure (Said.nothing "writ does not know")
+      | _, "n/a" => pure (.nothing "n/a — names structure the schema lacks")
+      | "never", "holds" | "possible", "fails" => pure .no
+      | "never", "fails" | "possible", "holds" => .yes <$> moveNames (← field r "witness")
+      | _, _ => fail s!"{n}: a `{kind}` that {verdict} has no place in a version 3 certificate"
+    pure { kind, name := n, formula := ← guard (← field p "formula"), law := none, verdict,
+           said : Question }
+  let invariants ← (← arr (← field j "invariants")).mapM fun i => do
+    pure { levels := (← (← arr (← field i "levels")).mapM level).toList,
+           root := ← nat (← field i "root") : Invariant }
+  pure { writ := ← str (← field j "writ"), model := m, moves, invariants,
+         questions := (laws ++ props).toArray }
+
+def parse (text : String) : Except String (Certificate ⊕ PastCap) := do
   let j ← Json.parse text
-  (certificate j).run' {}
+  let format := (j.getObjValAs? String "format").toOption
+  let version := (j.getObjVal? "version" >>= Json.getNat?).toOption
+  if format == some "writ-certificate" && version == some 3 then
+    return .inr (← (pastCap j).run' {})
+  else
+    return .inl (← (certificate j).run' {})
 
 end Writ.Import

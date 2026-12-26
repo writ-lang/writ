@@ -98,12 +98,7 @@ let certificate_path (model : string) = function
       Some (Filename.remove_extension model ^ ".cert.json", false)
   | Beside | Off -> None
 
-let write_certificate ~(file : string) ~(asked : bool) ~(version : string)
-    (m : Model.t) (sp : Space.t) (a : answers) : bool =
-  let j =
-    Certify_json.certificate ~version ~sp ~model_:m ~claims:a.claims
-      ~report:(report_json sp a)
-  in
+let write_certificate ~(file : string) ~(asked : bool) (j : Json.t) : bool =
   match open_out_bin file with
   | exception Sys_error e ->
       if asked then die 2 ("--certificate: " ^ e)
@@ -116,11 +111,72 @@ let write_certificate ~(file : string) ~(asked : bool) ~(version : string)
       close_out oc;
       true
 
+(* Writes the certificate and has it checked at once ([Certifier]). *)
+let certify model certificate (j : Json.t Lazy.t) : Certify_json.verdict option
+    =
+  match certificate_path model certificate with
+  | Some (file, asked) when write_certificate ~file ~asked (Lazy.force j) ->
+      Some (Certifier.run file)
+  | _ -> None
+
+(* A refuted report is a finding. *)
+let exit_with certified code =
+  match certified with Some (Certify_json.Disagrees _) -> 1 | _ -> code
+
+let with_certification certified exit_code = function
+  | Json.Assoc kvs when certified <> None ->
+      Json.Assoc
+        (List.map
+           (fun (k, x) ->
+             if k = "exit" then (k, Json.Int exit_code) else (k, x))
+           kvs
+        @ List.map
+            (fun v -> ("certification", Certify_json.verdict_json v))
+            (Option.to_list certified))
+  | j -> j
+
+(* [writ check] on a model with too many states to list ([Beyond]). Returns
+   only if there is no question to put to it, or it cannot be lowered; the full
+   search then reports the cap as it always has. *)
+let run_beyond ~(json : bool) ~certificate ~version model resolve (m : Model.t)
+    (claims_path : string option) : unit =
+  let claims = Option.map (read_claims resolve m) claims_path in
+  if Beyond.asks m claims then
+    match Beyond.prepare ~deadline:(Sys.time () +. 10.) m with
+    | Error _ -> ()
+    | Ok t ->
+        let r = Beyond.report t claims in
+        let report = Report_json.beyond ~max:Space.cap t r in
+        let certified =
+          certify model certificate
+            (lazy (Certify_json.past_cap ~version ~claims ~report t r))
+        in
+        let code = exit_with certified (if Beyond.failed r then 1 else 0) in
+        if json then
+          say (Json.to_string (with_certification certified code report))
+        else begin
+          List.iter say (Report_beyond.all ~max:Space.cap t r);
+          Option.iter
+            (fun v -> say (Certify_json.verdict_line ~past_cap:true v))
+            certified
+        end;
+        flush stdout;
+        exit code
+
 let run ?(json = false) ?(fibers = []) ?(certificate = Off) ?(version = "")
     (model : string) (claims_path : string option) =
   let resolve = make_resolve model in
   let m = load_model resolve model in
-  let sp = build_space model m in
+  let sp =
+    match Beyond.first_look m with
+    | `Listed sp -> sp
+    | `Unsure -> build_space model m
+    | `Exceeds ->
+        (* Fibers need the full listing. *)
+        if fibers = [] then
+          run_beyond ~json ~certificate ~version model resolve m claims_path;
+        build_space model m
+  in
   (* An unknown fiber cell is a bad command line. *)
   let cells =
     List.map
@@ -133,20 +189,14 @@ let run ?(json = false) ?(fibers = []) ?(certificate = Off) ?(version = "")
       fibers
   in
   let a = answer ~cells resolve m sp claims_path in
-  (* A written certificate is checked at once ([Certifier]). *)
   let certified =
-    match certificate_path model certificate with
-    | Some (file, asked) when write_certificate ~file ~asked ~version m sp a ->
-        Some (Certifier.run file)
-    | _ -> None
+    certify model certificate
+      (lazy
+        (Certify_json.certificate ~version ~sp ~model_:m ~claims:a.claims
+           ~report:(report_json sp a)))
   in
   let props = a.props in
-  (* A refuted report is a finding. *)
-  let exit_code =
-    match certified with
-    | Some (Certify_json.Disagrees _) -> 1
-    | _ -> a.exit_code
-  in
+  let exit_code = exit_with certified a.exit_code in
   if json then
     let j = report_json sp a in
     (* The fibers ride on each property, by position. *)
@@ -172,22 +222,8 @@ let run ?(json = false) ?(fibers = []) ?(certificate = Off) ?(version = "")
                kvs)
       | other -> other
     in
-    let with_certification = function
-      | Json.Assoc kvs -> (
-          match certified with
-          | Some v ->
-              let kvs =
-                List.map
-                  (fun (k, x) ->
-                    if k = "exit" then (k, Json.Int exit_code) else (k, x))
-                  kvs
-              in
-              Json.Assoc
-                (kvs @ [ ("certification", Certify_json.verdict_json v) ])
-          | None -> Json.Assoc kvs)
-      | other -> other
-    in
-    say (Json.to_string (with_certification (with_fibers j)))
+    say
+      (Json.to_string (with_certification certified exit_code (with_fibers j)))
   else begin
     say (Report.build sp);
     let acks = Report.acks a.unadmitted a.stale in

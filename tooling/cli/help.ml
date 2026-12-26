@@ -44,7 +44,14 @@ answers with the model they are about — and hands it to writ-cert, a
 checker proved sound in Lean, which re-derives them. Its verdict is the
 last line: certified, NOT CERTIFIED (exit 1), or not certified when no
 writ-cert is installed ($WRIT_CERT, beside writ, or the PATH).
---no-certificate skips both (docs/certificates.md).|};
+--no-certificate skips both (docs/certificates.md).
+
+Past 200000 states the listing stops, and each never / possible property
+and each law is put to the part of the model it depends on instead.
+`answered by:` says how. A question left open prints
+  don't know NAME — a finding, never a pass
+The answers given are certified all the same, except that a route is the
+shortest (docs/tractability.md, section 7).|};
       options =
         [
           "--claims FILE    the questions to ask (properties, queries, accepts)";
@@ -364,7 +371,7 @@ let bullets n xs =
 let exit_status =
   {|EXIT STATUS  (the interface — scriptable)
   0   clean — the model built and nothing failed
-  1   a finding — a failed or n/a property; a violated, unadmitted, or stale
+  1   a finding — a failed, n/a or undecided property; a violated, unadmitted, or stale
       law; a guarantee lost in a comparison; or, with --strict, a declined
       construct
   2   unreadable input — a missing file, a parse error, or a bad command line|}

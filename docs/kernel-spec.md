@@ -1373,6 +1373,9 @@ A conforming processor:
 
 An implementation limit on situation count (at least 200 000) is
 permitted; exceeding it is a distinct error, not a silent truncation.
+A tool may still answer questions about such a model (Part III) by means
+that are exact, provided it reports that the listing is missing and reports
+a question it cannot settle as open.
 
 ---
 

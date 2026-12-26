@@ -203,6 +203,124 @@ let check ~(queries : Claims.query list) ~(sp : Space.t)
       ("exit", int exit);
     ]
 
+(* --- past the state cap ----------------------------------------------------- *)
+
+(* The [check] object for a model with too many states to list. What only a
+   listing gives is [null], not empty, so that it cannot pass for "none". *)
+
+let beyond_how (t : Beyond.t) (h : Beyond.how) : Json.t =
+  let obj technique cells rest =
+    Json.Assoc
+      ([
+         ("technique", str technique);
+         ("cells", int cells);
+         ("of_cells", int t.Beyond.total);
+       ]
+      @ rest)
+  in
+  match h with
+  | Beyond.Slice { cells; states } ->
+      obj "slice" cells [ ("states", str (string_of_int states)) ]
+  | Beyond.Diagram { cells; states } ->
+      obj "diagram" cells [ ("states", str (Space.show_bound states)) ]
+  | Beyond.Guided { cells } -> obj "guided" cells []
+  | Beyond.Pairs { cells } -> obj "pairs" cells []
+
+let beyond_route (steps : Beyond.step list) : Json.t =
+  Json.List
+    (List.map
+       (fun (s : Beyond.step) ->
+         Json.Assoc
+           [
+             ("move", str s.Beyond.move);
+             ("to", Json.Null);
+             ("origin", opt str s.Beyond.origin);
+           ])
+       steps)
+
+(* witness, shortest, answered_by *)
+let beyond_evidence (t : Beyond.t) (a : Beyond.answer) : (string * Json.t) list
+    =
+  let fields witness shortest how =
+    [ ("witness", witness); ("shortest", shortest); ("answered_by", how) ]
+  in
+  match a with
+  | Beyond.Open _ -> fields (Json.List []) Json.Null Json.Null
+  | Beyond.Unreachable h -> fields (Json.List []) Json.Null (beyond_how t h)
+  | Beyond.Reached { route; shortest; how } ->
+      fields (opt beyond_route route)
+        (if route = None then Json.Null else Json.Bool shortest)
+        (beyond_how t how)
+
+let beyond_property (t : Beyond.t) (r : Beyond.report)
+    ((p : Claims.property), (o : Beyond.outcome)) : Json.t =
+  let none = beyond_evidence t (Beyond.Open "") in
+  let verdict, rest =
+    match o with
+    | Beyond.Holds a -> ("holds", beyond_evidence t a)
+    | Beyond.Fails a -> ("fails", beyond_evidence t a)
+    | Beyond.Not_applicable why -> ("n/a", ("reason", str why) :: none)
+    | Beyond.Unknown why -> ("unknown", ("reason", str why) :: none)
+  in
+  let show (q, rows) =
+    match query_rows q 0 rows with
+    | Json.Assoc kvs ->
+        Json.Assoc
+          (List.map
+             (fun (k, v) -> if k = "at" then (k, Json.Null) else (k, v))
+             kvs)
+    | j -> j
+  in
+  Json.Assoc
+    ([
+       ("name", str p.Claims.name);
+       ("description", str p.Claims.text);
+       ("modality", str (modality p.Claims.modality));
+       ("fair", strs (fair p.Claims.modality));
+       ("verdict", str verdict);
+     ]
+    @ rest
+    @ [
+        ("stuck_at", Json.Null);
+        ("show", Json.List (List.map show (Beyond.shown t r p o)));
+      ])
+
+let beyond_law (t : Beyond.t) (l : Beyond.law) : Json.t =
+  Json.Assoc
+    ([
+       ("name", str l.Beyond.name);
+       ("origin", opt str (Report.law_origin (Beyond.start t) l.Beyond.name));
+       ("breakers", strs l.Beyond.breakers);
+     ]
+    @
+    match l.Beyond.violated with
+    | Beyond.Unreachable h ->
+        [ ("violated", Json.Null); ("answered_by", beyond_how t h) ]
+    | Beyond.Open why -> [ ("violated", str "unknown"); ("reason", str why) ]
+    | Beyond.Reached _ as a ->
+        [
+          ("violated", Json.Assoc (("count", Json.Null) :: beyond_evidence t a));
+        ])
+
+let beyond ~(max : int) (t : Beyond.t) (r : Beyond.report) : Json.t =
+  Json.Assoc
+    [
+      ("states", Json.Null);
+      ("edges", Json.Null);
+      ("more_states_than", int max);
+      ("regime", Json.Null);
+      ("gaps", Json.Null);
+      ("dead_ends", Json.Null);
+      ("equations", Json.List (List.map (beyond_law t) r.Beyond.laws));
+      ("unadmitted", Json.List (List.map ack r.Beyond.unadmitted));
+      ("stale", Json.List (List.map ack r.Beyond.stale));
+      ("properties", Json.List (List.map (beyond_property t r) r.Beyond.props));
+      ( "queries",
+        Json.List
+          (List.map (fun (q, rows) -> query_rows q 0 rows) r.Beyond.queries) );
+      ("exit", int (if Beyond.failed r then 1 else 0));
+    ]
+
 (* --- §17 compare ----------------------------------------------------------- *)
 
 (* A LOST property's witness is a route through the NEW model, so that is the

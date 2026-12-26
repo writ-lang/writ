@@ -106,6 +106,8 @@ When you read a reply, start at the end:
   it asked about was deleted. Treat it as a failure.
 - **`NOT CERTIFIED`** means ***Writ***'s second check disagreed with the first.
   That is a bug in ***Writ***: please report it.
+- **`partly certified`** means the second check could not confirm the answers it
+  lists. It found nothing wrong with them.
 
 ## When it doesn't work
 
@@ -189,6 +191,11 @@ error E_UNKNOWN_VALUE in model at inline:shop.writ:8:60
   it looked at. `E_LOAD` is for a `(load …)` that fails.
 
 ### Limits
+
+Past the default limit, `writ_check` still answers `never` and `possible`
+questions, from the part of the *model* each depends on
+([tractability.md](tractability.md) §7). What follows applies when it can't, to
+the other tools, and to a `max_situations` set below the default.
 
 A check stops at `max_situations` *states* (default 200 000, at most
 2 000 000) or `timeout_ms` of CPU time (default 60 000, at most 600 000).

@@ -28,7 +28,8 @@
   test_law_as_guard
   test_ct_rules
   test_facts
-  test_sql)
+  test_sql
+  test_beyond)
  (deps
   (glob_files fixtures/*.{writ,claims,rules})
   (glob_files %{workspace_root}/tests/models/*.{writ,claims})
