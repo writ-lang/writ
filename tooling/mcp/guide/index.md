@@ -27,7 +27,9 @@ Writ is an explicit-state model checker for finite discrete systems. You write a
 
 ## Limits
 
-- The search stops at `max_situations` (default 200000, at most 2000000) or `timeout_ms` of CPU time (default 60000, at most 600000) and returns `E_STATE_LIMIT`; nothing is decided then. Exception: past the default limit `writ_check` still answers `never` and `possible`, each from the part of the model it depends on (`answered by:`); `don't know` is an open question, never a pass. Edges are not limited separately.
+- The search stops at `max_situations` (default 200000, at most 2000000) or `timeout_ms` of CPU time (default 60000, at most 600000) and returns `E_STATE_LIMIT`. Edges are not limited separately.
+- `writ_check` then gives the verdicts it had already reached under `decided`: a `never` that fails, a `possible` that holds, a violated law, an n/a. Everything under `undecided` is open, never a pass.
+- Past the default limit `writ_check` still answers `never` and `possible`, each from the part of the model it depends on (`answered by:`). `don't know` is an open question, never a pass.
 - The space is at most the product of every mutable cell's domain: three jobs with a three-valued stage each is 27 situations, ten such cells 59049. `writ_validate` prints this bound; keep it under about 100000.
 - Inline sources are at most 256 KB each.
 

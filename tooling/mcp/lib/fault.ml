@@ -25,10 +25,19 @@ type t = {
   meant : (string * string list) option;
 }
 
+(* What the states listed before the stop already settle. *)
+type decided = {
+  laws : Writ_runtime.Observe.law list;  (** the violated ones *)
+  props : (Claims.property * Writ_runtime.Checker.outcome) list;
+  why_na : string list;
+  queries : Claims.query list;  (** for the properties' [show] rows *)
+}
+
 (* A search stopped by a limit: not wrong, only unfinished. *)
 type limit = {
   cutoff : Writ_runtime.Space.cutoff;
-  undecided : string list;  (** properties the claims ask, none decided *)
+  decided : decided option;  (** [None] from a tool that does not look *)
+  undecided : string list;  (** the other laws and properties asked about *)
 }
 
 (* [Bad] holds one error per file at most: each front end stops at its first. *)

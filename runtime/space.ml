@@ -33,6 +33,10 @@ type cutoff = {
   explored : int;
   edges_seen : int;
   spread : (string * int * int) list; (* cell, values seen, domain size *)
+  partial : t;
+      (* What was listed. Every state in it is reachable, by a shortest route,
+         so it can show that something happens ([Checker.settled]) and never
+         that nothing does. *)
 }
 
 (* The most situations the mutable cells allow: the product of their domains.
@@ -122,6 +126,18 @@ let explore ?(max = cap) ?timeout (m : Model.t) :
             end)
           m.transitions
       done;
+      let listed () =
+        {
+          ctx;
+          states = Array.of_list (List.rev !states);
+          index = !index;
+          edges = List.rev !edges;
+          initial = init;
+          dist = !dist;
+          parent = !parent;
+          transitions = m.transitions;
+        }
+      in
       let cutoff reason =
         Error
           (`Cutoff
@@ -130,22 +146,12 @@ let explore ?(max = cap) ?timeout (m : Model.t) :
                explored = !count;
                edges_seen = List.length !edges;
                spread = spread_of ctx !states;
+               partial = listed ();
              })
       in
       if !overflow then cutoff (`Cap max)
       else if !timed_out <> None then cutoff (`Timeout (Option.get !timed_out))
-      else
-        Ok
-          {
-            ctx;
-            states = Array.of_list (List.rev !states);
-            index = !index;
-            edges = List.rev !edges;
-            initial = init;
-            dist = !dist;
-            parent = !parent;
-            transitions = m.transitions;
-          }
+      else Ok (listed ())
 
 (* The unbounded-by-choice search the CLI uses: [cap] situations, no clock. *)
 let build (m : Model.t) : (t, string) result =

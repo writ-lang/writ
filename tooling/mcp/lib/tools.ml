@@ -54,11 +54,15 @@ let load ?(arg = "model") resolve path =
 let model_fault path e =
   Fault.bad Fault.Model { Errors.pos = None; msg = path ^ ": " ^ e }
 
-let build ?(limits = default_limits) ?(undecided = []) path m =
+(* [settle] says what a cut-off search decides all the same, and what it leaves
+   open. *)
+let build ?(limits = default_limits) ?(settle = fun _ -> (None, [])) path m =
   match Space.explore ~max:limits.max ?timeout:limits.timeout m with
   | Ok sp -> Ok sp
   | Error (`Model e) -> Error (model_fault path e)
-  | Error (`Cutoff cutoff) -> Error (Fault.Limit { cutoff; undecided })
+  | Error (`Cutoff cutoff) ->
+      let decided, undecided = settle cutoff.Space.partial in
+      Error (Fault.Limit { cutoff; decided; undecided })
 
 let read_claims ?(arg = "claims") resolve m path =
   let* () = exists ~arg resolve path in
@@ -395,12 +399,36 @@ let past_limit ~json ~pinned ?certify ~version ~(limits : limits) (m : Model.t)
                | None -> [])
             ^ "\n")
 
+(* The verdicts a search cut off at [partial] already allows, for [build]. *)
+let settle (m : Model.t) (cl : Claims.t option) (partial : Space.t) :
+    Fault.decided option * string list =
+  let laws, open_laws =
+    List.partition
+      (fun (l : Observe.law) -> l.Observe.violation <> None)
+      (Observe.laws partial)
+  in
+  let props, open_props =
+    List.partition_map
+      (fun (p : Claims.property) ->
+        match Checker.settled partial p with
+        | Some o -> Either.Left (p, o)
+        | None -> Either.Right p.Claims.name)
+      (match cl with Some c -> c.Claims.props | None -> [])
+  in
+  ( Some
+      {
+        Fault.laws;
+        props;
+        why_na = na_notes partial.Space.ctx m props;
+        queries = (match cl with Some c -> c.Claims.queries | None -> []);
+      },
+    List.map (fun (l : Observe.law) -> l.Observe.name) open_laws @ open_props )
+
 (* ── check ─────────────────────────────────────────────────────────────────
    Same output as `writ check` (or `writ check --json`). *)
 let check_listed ~json ~pinned ~memory ?memory_key ?certify ~version ?limits
     ~model ~claims m cl =
-  let undecided = match cl with Some (_, cl) -> prop_names cl | None -> [] in
-  let* sp = build ?limits ~undecided model m in
+  let* sp = build ?limits ~settle:(settle m (Option.map snd cl)) model m in
   let parts =
     Option.map
       (fun (c, cl) ->
@@ -582,9 +610,9 @@ let compare ?(json = false) ?(pinned = None) ?limits ?claims ~resolve ~old_model
         | Ok cl -> Ok cl
         | Error _ -> Ok { Claims.props = []; queries = []; accepts = [] })
   in
-  let undecided = prop_names cl in
-  let* old_sp = build ?limits ~undecided old_model old_m in
-  let* new_sp = build ?limits ~undecided new_model new_m in
+  let settle _ = (None, prop_names cl) in
+  let* old_sp = build ?limits ~settle old_model old_m in
+  let* new_sp = build ?limits ~settle new_model new_m in
   let equations = Compare.equation_rows [] old_sp new_sp in
   let properties = Compare.property_rows [] old_sp new_sp cl in
   let any_lost =

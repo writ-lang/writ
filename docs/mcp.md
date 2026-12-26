@@ -200,8 +200,15 @@ the other tools, and to a `max_situations` set below the default.
 A check stops at `max_situations` *states* (default 200 000, at most
 2 000 000) or `timeout_ms` of CPU time (default 60 000, at most 600 000).
 Then the answer is `E_STATE_LIMIT`. It says how many *states* were explored,
-how many there could be, which questions are left undecided, and which values
-grew the most: the ones to cut down.
+how many there could be, and which values grew the most: the ones to cut down.
+
+`writ_check` also gives, under `decided`, the verdicts it had already reached,
+written as a finished check writes them: a `never` that fails, a `possible` that
+holds, a violated law, or a question that is n/a. Everything else is listed as
+`undecided`, never as a pass.
+
+The limits cover the search. Reading those verdicts comes after it, so with many
+*states* and questions an answer can arrive some seconds past `timeout_ms`.
 
 ### Protocol versions
 
